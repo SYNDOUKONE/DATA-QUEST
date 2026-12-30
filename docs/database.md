@@ -1,4 +1,4 @@
-# Base de données — Phase 1
+# Base de données — Phases 1 et 2
 
 ## Table `users`
 
@@ -12,6 +12,22 @@
 | `created_at` | DateTime timezone | Non nul |
 | `updated_at` | DateTime timezone | Non nul |
 
-La migration initiale est `backend/migrations/versions/0001_create_users.py`.
+## Learning Engine
 
-Les futurs modules ajouteront les écoles, parcours, leçons, exercices, progression, transactions XP, abonnements, projets, certificats et conversations IA dans des tables normalisées. Les transactions XP seront auditables et protégées contre les doublons.
+La migration `0002_learning_engine.py` ajoute les tables suivantes :
+
+| Table | Rôle |
+| --- | --- |
+| `schools` | Écoles comme Python Academy |
+| `learning_paths` | Parcours rattachés à une école |
+| `courses` | Cours d’un parcours |
+| `modules` | Modules d’un cours |
+| `lessons` | Contenu structuré, position et récompense XP |
+| `exercises` | Questions, options, réponse corrigée et explication |
+| `user_progress` | Completion unique par utilisateur et leçon |
+| `exercise_attempts` | Historique des réponses et corrections |
+| `xp_transactions` | Registre auditable des gains XP |
+
+`user_progress` possède la contrainte unique `(user_id, lesson_id)`. `xp_transactions` possède la contrainte unique `(user_id, source_type, source_id)`, qui empêche les rewards dupliqués pour une leçon ou un exercice.
+
+Les futures phases ajouteront les streaks, badges, abonnements, projets, certificats, conversations IA et logs d’administration.
