@@ -1,4 +1,4 @@
-# API — Phases 1 à 3
+# API — Phases 1 à 4
 
 Base locale : `http://localhost:8000/api`.
 
@@ -97,6 +97,15 @@ Tous ces endpoints exigent un jeton JWT.
 - `POST /gamification/friends/{username}` : ajoute un ami au classement friends.
 
 Les niveaux sont Beginner, Explorer, Apprentice, Practitioner, Advanced, Expert et Master. Les seuils sont respectivement 0, 100, 300, 600, 1 000, 1 500 et 2 200 XP.
+
+## QUESTY AI — Phase 4
+
+- `POST /ai/tutor` avec `{"question": "...", "lesson_id": 1}` : réponse contextuelle et conversation persistée.
+- `POST /ai/hints/{exercise_id}` : indice pédagogique sans envoi de la correction au provider.
+- `POST /ai/exercises` avec `{"lesson_id": 1, "count": 2}` : génération JSON validée.
+- `GET /ai/usage` : requêtes quotidiennes, tokens et limite par minute.
+
+En l’absence de `MISTRAL_API_KEY`, les endpoints de génération retournent `503`. Les quotas dépassés retournent `429`.
 
 ## Santé
 

@@ -1,4 +1,4 @@
-# Base de données — Phases 1 à 3
+# Base de données — Phases 1 à 4
 
 ## Table `users`
 
@@ -43,4 +43,8 @@ La migration `0003_gamification.py` ajoute :
 | `challenge_attempts` | Validation unique d’un défi par utilisateur |
 | `friendships` | Relations pour le classement Amis |
 
-Les futures phases ajouteront les abonnements, projets, certificats, conversations IA et logs d’administration.
+## QUESTY AI — Phase 4
+
+La migration `0004_ai.py` ajoute `ai_conversations`, `ai_messages` et `ai_usage` pour persister les conversations, messages et la consommation des providers.
+
+Les futures phases ajouteront les abonnements, projets, certificats et logs d’administration.

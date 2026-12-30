@@ -200,3 +200,45 @@ export type FriendRead = {
   username: string;
   added: boolean;
 };
+
+export type AIUsageTokens = {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+};
+
+export type AIQuotaInfo = {
+  daily_requests_used: number;
+  daily_requests_limit: number;
+  daily_tokens_used: number;
+  daily_tokens_limit: number;
+  per_minute_requests_used: number;
+  per_minute_requests_limit: number;
+};
+
+export type TutorResponse = {
+  answer: string;
+  conversation_id: number;
+  usage: AIUsageTokens;
+  quota: AIQuotaInfo;
+};
+
+export type HintResponse = {
+  hint: string;
+  usage: AIUsageTokens;
+  quota: AIQuotaInfo;
+};
+
+export type GeneratedExercise = {
+  kind: "single_choice" | "true_false" | "fill_blank";
+  prompt: string;
+  options: string[] | null;
+  correct_answer: string;
+  explanation: string;
+};
+
+export type ExerciseGenerationResponse = {
+  exercises: GeneratedExercise[];
+  usage: AIUsageTokens;
+  quota: AIQuotaInfo;
+};

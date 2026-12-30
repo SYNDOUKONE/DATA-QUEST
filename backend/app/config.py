@@ -10,6 +10,13 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 10080
     cors_origins: str = "http://localhost:3000"
+    mistral_api_key: str | None = None
+    mistral_model: str = "mistral-small-latest"
+    mistral_api_base_url: str = "https://api.mistral.ai/v1"
+    ai_daily_request_quota: int = 20
+    ai_daily_token_quota: int = 10000
+    ai_per_minute_request_quota: int = 5
+    ai_max_tokens: int = 800
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

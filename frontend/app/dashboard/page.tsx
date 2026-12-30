@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, Database, Flame, Gem, Heart, LockKeyhole, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Database, Flame, Gem, Heart, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -108,7 +108,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section id="questy" className="mt-12 scroll-mt-28"><Card className="flex flex-col items-start gap-6 bg-blue-50 p-6 dark:bg-blue-950 sm:p-8 lg:flex-row lg:items-center"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"><Sparkles className="h-7 w-7" /></span><div className="flex-1"><div className="flex flex-wrap items-center gap-3"><h2 className="text-2xl font-black tracking-tight">Questy AI</h2><Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200">Phase 4</Badge></div><p className="mt-2 max-w-2xl leading-7 text-slate-600 dark:text-slate-300">Votre assistant pédagogique expliquera les notions, corrigera du code et générera des exercices avec Mistral API.</p></div><LockKeyhole className="h-6 w-6 text-blue-400" aria-label="Fonctionnalité à venir" /></Card></section>
+      <section id="questy" className="mt-12 scroll-mt-28"><Link href="/dashboard/questy" className="group block"><Card className="flex flex-col items-start gap-6 bg-blue-50 p-6 transition group-hover:border-blue-500 dark:bg-blue-950 sm:p-8 lg:flex-row lg:items-center"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"><Sparkles className="h-7 w-7" /></span><div className="flex-1"><div className="flex flex-wrap items-center gap-3"><h2 className="text-2xl font-black tracking-tight">Questy AI</h2><Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200">Phase 4</Badge></div><p className="mt-2 max-w-2xl leading-7 text-slate-600 dark:text-slate-300">Discutez avec votre tuteur, demandez des indices et générez des exercices avec Mistral API.</p></div><ArrowRight className="h-6 w-6 text-blue-500 transition group-hover:translate-x-1" /></Card></Link></section>
 
       <section id="profil" className="mt-12 scroll-mt-28"><Card><CardHeader><CardTitle>Informations du compte</CardTitle><CardDescription>Vos informations et réglages de gamification sont synchronisés avec le serveur.</CardDescription></CardHeader><CardContent><dl className="grid gap-4 text-sm sm:grid-cols-2"><div><dt className="font-semibold text-slate-500 dark:text-slate-400">Nom d’utilisateur</dt><dd className="mt-1 font-bold">{user.username}</dd></div><div><dt className="font-semibold text-slate-500 dark:text-slate-400">E-mail</dt><dd className="mt-1 break-all font-bold">{user.email}</dd></div></dl></CardContent></Card></section>
     </AppShell>
