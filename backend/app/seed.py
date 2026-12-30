@@ -5,9 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.catalog_data import SCHOOL_SPECS
+from app.config import settings
 from app.gamification_seed import seed_gamification
 from app.subscription_seed import seed_subscription_plans
-from app.models import Course, Exercise, Lesson, LearningPath, Module, School
+from app.models import Course, Exercise, Lesson, LearningPath, Module, School, User
 
 
 DETAILED_LESSONS = {
@@ -221,4 +222,8 @@ def seed_database(db: Session) -> None:
         ensure_school(db, spec)
     seed_gamification(db)
     seed_subscription_plans(db)
+    if settings.bootstrap_super_admin_email:
+        administrator = db.scalar(select(User).where(User.email == settings.bootstrap_super_admin_email))
+        if administrator is not None:
+            administrator.role = "super_admin"
     db.commit()

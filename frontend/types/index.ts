@@ -3,6 +3,7 @@ export type User = {
   email: string;
   username: string;
   is_active: boolean;
+  role: "student" | "instructor" | "administrator" | "super_admin";
   created_at: string;
 };
 
@@ -284,4 +285,77 @@ export type SubscriptionActionResponse = {
   status: string;
   cancel_at_period_end: boolean;
   current_period_end: string | null;
+};
+
+export type RoleName = "student" | "instructor" | "administrator" | "super_admin";
+
+export type AdminUser = {
+  id: number;
+  email: string;
+  username: string;
+  role: RoleName;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type AdminOverview = {
+  users_count: number;
+  schools_count: number;
+  lessons_count: number;
+  active_subscriptions: number;
+  ai_tokens_used: number;
+  open_reports: number;
+};
+
+export type AdminSchool = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  position: number;
+};
+
+export type AdminAnnouncement = {
+  id: number;
+  title: string;
+  content: string;
+  is_published: boolean;
+  created_at: string;
+};
+
+export type AuditLogEntry = {
+  id: number;
+  user_id: number | null;
+  username: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  details: Record<string, unknown> | null;
+  created_at: string;
+};
+
+export type AdminAIUsage = {
+  id: number;
+  username: string;
+  provider: string;
+  model: string;
+  endpoint: string;
+  total_tokens: number;
+  created_at: string;
+};
+
+export type AdminSubscription = {
+  id: number;
+  username: string;
+  plan_name: string;
+  status: string;
+  current_period_end: string;
+};
+
+export type AdminReport = {
+  id: number;
+  username: string;
+  reason: string;
+  status: "open" | "reviewed" | "closed";
+  created_at: string;
 };

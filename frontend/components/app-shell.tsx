@@ -7,6 +7,7 @@ import {
   Home,
   LogOut,
   Map,
+  ShieldCheck,
   Sparkles,
   Trophy,
   UserRound,
@@ -46,6 +47,9 @@ const mobileLinks = [
 export function AppShell({ children, user }: { children: ReactNode; user: User }) {
   const pathname = usePathname();
   const { logout } = useAuth();
+  const links = ["instructor", "administrator", "super_admin"].includes(user.role)
+    ? [...desktopLinks, { href: "/dashboard/admin", label: "Admin", icon: ShieldCheck }]
+    : desktopLinks;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -54,13 +58,14 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
           <Logo />
         </Link>
         <nav className="mt-10 flex flex-1 flex-col gap-1" aria-label="Navigation principale">
-          {desktopLinks.map(({ href, label, icon: Icon }) => {
+          {links.map(({ href, label, icon: Icon }) => {
             const isActive =
               (label === "Accueil" && pathname === "/dashboard") ||
               (label === "Parcours" && pathname.startsWith("/dashboard/parcours")) ||
               (label === "Classement" && pathname.startsWith("/dashboard/classement")) ||
               (label === "Questy AI" && pathname.startsWith("/dashboard/questy")) ||
-              (label === "Premium" && pathname.startsWith("/dashboard/premium"));
+              (label === "Premium" && pathname.startsWith("/dashboard/premium")) ||
+              (label === "Admin" && pathname.startsWith("/dashboard/admin"));
             return (
               <Link
                 key={label}
@@ -107,7 +112,7 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-slate-200 bg-white px-2 py-2 dark:border-slate-800 dark:bg-slate-900 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-slate-200 bg-white px-2 py-2 pb-[env(safe-area-inset-bottom)] dark:border-slate-800 dark:bg-slate-900 lg:hidden"
         aria-label="Navigation mobile"
       >
         {mobileLinks.map(({ href, label, icon: Icon }) => (

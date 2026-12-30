@@ -135,7 +135,7 @@ export default function QuestyPage() {
           <CardHeader><CardTitle className="flex items-center gap-2"><MessageCircle className="h-5 w-5 text-brand-600" />Tutorat QUESTY</CardTitle><CardDescription>Expliquez une notion avec le contexte de votre leçon.</CardDescription></CardHeader>
           <CardContent>
             <form onSubmit={submitTutor} className="flex flex-col gap-4">
-              <label className="flex flex-col gap-2 text-sm font-semibold">Votre question<textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Pourquoi une liste commence-t-elle à l’index 0 ?" required rows={4} className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-950" /></label>
+              <label className="flex flex-col gap-2 text-sm font-semibold">Votre question<textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Pourquoi une liste commence-t-elle à l’index 0 ?" required rows={4} className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-base outline-none sm:text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-950" /></label>
               <label className="flex flex-col gap-2 text-sm font-semibold">ID de leçon (optionnel)<Input value={lessonId} onChange={(event) => setLessonId(event.target.value)} placeholder="Ex. 1" inputMode="numeric" /></label>
               <Button type="submit" disabled={tutorLoading || !question.trim()}>{tutorLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}Demander à QUESTY</Button>
             </form>

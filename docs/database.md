@@ -1,4 +1,4 @@
-# Base de données — Phases 1 à 5
+# Base de données — Phases 1 à 6
 
 ## Table `users`
 
@@ -51,4 +51,8 @@ La migration `0004_ai.py` ajoute `ai_conversations`, `ai_messages` et `ai_usage`
 
 La migration `0005_subscriptions.py` ajoute `subscription_plans`, `user_subscriptions` et `payments` pour les plans configurables, les périodes d’abonnement et l’historique des paiements.
 
-Les futures phases ajouteront les projets, certificats et logs d’administration.
+## Administration — Phase 6
+
+La migration `0006_admin.py` ajoute le rôle `users.role`, `audit_logs`, `announcements` et `reports`.
+
+Les futures phases ajouteront les projets et certificats.

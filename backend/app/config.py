@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     payment_api_base_url: str | None = None
     payment_api_key: str | None = None
     payment_provider_name: str = "custom"
+    bootstrap_super_admin_email: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
