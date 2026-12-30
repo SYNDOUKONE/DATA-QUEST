@@ -17,6 +17,14 @@ class Settings(BaseSettings):
     ai_daily_token_quota: int = 10000
     ai_per_minute_request_quota: int = 5
     ai_max_tokens: int = 800
+    subscription_currency: str = "XOF"
+    free_plan_price_amount: int = 0
+    premium_plan_price_amount: int = 9900
+    premium_ai_daily_request_quota: int = 100
+    premium_ai_daily_token_quota: int = 50000
+    payment_api_base_url: str | None = None
+    payment_api_key: str | None = None
+    payment_provider_name: str = "custom"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Crown,
   FolderKanban,
   Home,
   LogOut,
@@ -27,6 +28,7 @@ const desktopLinks = [
   { href: "/dashboard/parcours", label: "Parcours", icon: Map },
   { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
   { href: "/dashboard/classement", label: "Classement", icon: Trophy },
+  { href: "/dashboard/premium", label: "Premium", icon: Crown },
   { href: "/dashboard#projets", label: "Projets", icon: FolderKanban },
   { href: "/dashboard/questy", label: "Questy AI", icon: Sparkles },
   { href: "/dashboard#profil", label: "Profil", icon: UserRound },
@@ -37,6 +39,7 @@ const mobileLinks = [
   { href: "/dashboard/parcours", label: "Parcours", icon: Map },
   { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
   { href: "/dashboard/classement", label: "Classement", icon: Trophy },
+  { href: "/dashboard/premium", label: "Premium", icon: Crown },
   { href: "/dashboard#profil", label: "Profil", icon: UserRound },
 ];
 
@@ -56,7 +59,8 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
               (label === "Accueil" && pathname === "/dashboard") ||
               (label === "Parcours" && pathname.startsWith("/dashboard/parcours")) ||
               (label === "Classement" && pathname.startsWith("/dashboard/classement")) ||
-              (label === "Questy AI" && pathname.startsWith("/dashboard/questy"));
+              (label === "Questy AI" && pathname.startsWith("/dashboard/questy")) ||
+              (label === "Premium" && pathname.startsWith("/dashboard/premium"));
             return (
               <Link
                 key={label}
@@ -110,7 +114,7 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
           <Link
             key={label}
             href={href}
-            className="flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 py-2 text-[10px] font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400"
+            className="flex min-w-12 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400"
           >
             <Icon className="h-5 w-5" />
             {label}

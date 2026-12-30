@@ -242,3 +242,46 @@ export type ExerciseGenerationResponse = {
   usage: AIUsageTokens;
   quota: AIQuotaInfo;
 };
+
+export type PlanRead = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  price_amount: number;
+  currency: string;
+  billing_interval: string;
+  features: string[];
+  ai_daily_request_quota: number | null;
+  ai_daily_token_quota: number | null;
+};
+
+export type BillingEntry = {
+  id: number;
+  provider_payment_id: string;
+  status: string;
+  amount: number;
+  currency: string;
+  created_at: string;
+};
+
+export type SubscriptionStatus = {
+  plan: PlanRead;
+  status: string;
+  is_premium: boolean;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  billing_history: BillingEntry[];
+};
+
+export type CheckoutResponse = {
+  provider: string;
+  payment_id: string;
+  checkout_url: string;
+};
+
+export type SubscriptionActionResponse = {
+  status: string;
+  cancel_at_period_end: boolean;
+  current_period_end: string | null;
+};

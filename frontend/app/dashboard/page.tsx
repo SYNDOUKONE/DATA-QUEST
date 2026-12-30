@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, Database, Flame, Gem, Heart, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Crown, Database, Flame, Gem, Heart, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,7 +15,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { gamificationApi } from "@/lib/gamification-api";
 import { learningApi } from "@/lib/learning-api";
-import type { GamificationSummary, ProgressSummary, SchoolWithPaths } from "@/types";
+import { subscriptionApi } from "@/lib/subscription-api";
+import type { GamificationSummary, ProgressSummary, SchoolWithPaths, SubscriptionStatus } from "@/types";
 
 export default function DashboardPage() {
   const { user, token, loading } = useAuth();
@@ -23,6 +24,7 @@ export default function DashboardPage() {
   const [progress, setProgress] = useState<ProgressSummary | null>(null);
   const [schools, setSchools] = useState<SchoolWithPaths[]>([]);
   const [gamification, setGamification] = useState<GamificationSummary | null>(null);
+  const [subscription, setSubscription] = useState<SubscriptionStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,15 +37,17 @@ export default function DashboardPage() {
     let active = true;
     async function loadDashboard() {
       try {
-        const [progressData, schoolsData, gamificationData] = await Promise.all([
+        const [progressData, schoolsData, gamificationData, subscriptionData] = await Promise.all([
           learningApi.progress(authToken),
           learningApi.schools(authToken),
           gamificationApi.summary(authToken),
+          subscriptionApi.status(authToken),
         ]);
         if (active) {
           setProgress(progressData);
           setSchools(schoolsData);
           setGamification(gamificationData);
+          setSubscription(subscriptionData);
         }
       } catch (caughtError) {
         if (active) setError(caughtError instanceof Error ? caughtError.message : "Impossible de charger votre progression.");
@@ -93,6 +97,17 @@ export default function DashboardPage() {
           <Card className="transition group-hover:border-brand-500">
             <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
               <div className="flex items-start gap-4"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-100"><Trophy className="h-6 w-6" /></span><div><h2 className="text-xl font-black">Classement, défis et badges</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{unlockedBadges} badge(s) débloqué(s) · Relevez les défis quotidiens pour gagner des gems.</p></div></div>
+              <ArrowRight className="h-5 w-5 text-brand-600 transition group-hover:translate-x-1" />
+            </CardContent>
+          </Card>
+        </Link>
+      </section>
+
+      <section className="mt-6">
+        <Link href="/dashboard/premium" className="group block">
+          <Card className="transition group-hover:border-brand-500">
+            <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-4"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-100"><Crown className="h-6 w-6" /></span><div><h2 className="text-xl font-black">Formule {subscription?.plan.name ?? "Free"} · Premium & freemium</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Consultez vos avantages, votre historique de facturation et vos quotas IA.</p></div></div>
               <ArrowRight className="h-5 w-5 text-brand-600 transition group-hover:translate-x-1" />
             </CardContent>
           </Card>

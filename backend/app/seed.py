@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.catalog_data import SCHOOL_SPECS
 from app.gamification_seed import seed_gamification
+from app.subscription_seed import seed_subscription_plans
 from app.models import Course, Exercise, Lesson, LearningPath, Module, School
 
 
@@ -219,4 +220,5 @@ def seed_database(db: Session) -> None:
     for spec in SCHOOL_SPECS:
         ensure_school(db, spec)
     seed_gamification(db)
+    seed_subscription_plans(db)
     db.commit()
