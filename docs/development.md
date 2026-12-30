@@ -22,6 +22,6 @@
 3. Utiliser `apiFetch` et les types de `frontend/types/` pour l’API.
 4. Vérifier `npm run typecheck`, `npm run lint` et `npm run build`.
 
-## Limites de la Phase 1
+## Limites de l’environnement de développement
 
-Docker Compose n’est pas disponible dans le sandbox de développement ; la configuration est fournie mais son exécution doit être validée sur une machine avec le plugin Compose. Les services d’exécution de code, QUESTY AI, les paiements et la gamification ne sont pas encore implémentés.
+Docker Compose n’est pas disponible dans le sandbox de développement ; la configuration est fournie mais son exécution doit être validée sur une machine avec le plugin Compose. QUESTY AI et les paiements nécessitent leurs providers externes et ne sont pas simulés. L’exécution de code étudiant reste désactivée sans executor Docker isolé configuré.

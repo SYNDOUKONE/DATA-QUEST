@@ -52,7 +52,7 @@ Un certificat est délivré pour un parcours lorsque :
 
 - `GET /api/certificates/mine` liste les certificats du learner.
 - `GET /api/certificates/verify/{uid}` permet la vérification publique.
-- `GET /api/certificates/{uid}/pdf` génère le PDF avec ReportLab.
+- `GET /api/certificates/{uid}/pdf` génère un PDF 1.4 avec le générateur standard de la plateforme, sans dépendance d’image.
 - `/certificates/{uid}` affiche la page publique de vérification.
 
 `CERTIFICATE_BASE_URL` doit être l’URL publique du frontend en production.

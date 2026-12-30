@@ -3,9 +3,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "DATA QUEST"
+    api_version: str = "0.8.0"
     environment: str = "development"
     database_url: str = "postgresql+psycopg://dataquest:dataquest@localhost:5432/dataquest"
     redis_url: str = "redis://localhost:6379/0"
+    redis_required: bool = False
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 10080
@@ -36,6 +38,20 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+
+def validate_production_settings() -> None:
+    if settings.environment.lower() != "production":
+        return
+    if len(settings.jwt_secret_key) < 32 or settings.jwt_secret_key.lower() in {
+        "replace-with-a-long-random-string",
+        "test-only-secret",
+        "test-secret",
+        "changeme",
+    }:
+        raise RuntimeError("Production requires a long random JWT_SECRET_KEY")
+    if "*" in settings.cors_origins_list:
+        raise RuntimeError("Production CORS_ORIGINS must contain explicit origins")
 
 
 settings = Settings()

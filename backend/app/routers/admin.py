@@ -25,6 +25,7 @@ from app.admin_schemas import (
 from app.database import get_db
 from app.deps import require_administrator, require_content_manager, require_super_administrator
 from app.models import Announcement, Course, Exercise, Lesson, Module, ProjectSubmission, Report, School, User
+from app.monitoring import metrics_snapshot
 from app.practice_schemas import ProjectSubmissionReview
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -38,6 +39,11 @@ def commit_action(db: Session, actor: User, action: str, entity_type: str, entit
 @router.get("/overview", response_model=AdminOverview)
 def overview(db: Session = Depends(get_db), current_user: User = Depends(require_administrator)):
     return admin_service.get_overview(db)
+
+
+@router.get("/metrics")
+def request_metrics(current_user: User = Depends(require_administrator)):
+    return metrics_snapshot()
 
 
 @router.get("/users", response_model=list[AdminUserRead])

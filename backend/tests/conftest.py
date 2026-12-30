@@ -1,7 +1,7 @@
 import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
-os.environ["JWT_SECRET_KEY"] = "test-only-secret"
+os.environ["JWT_SECRET_KEY"] = "0123456789abcdef0123456789abcdef"
 os.environ["CORS_ORIGINS"] = "http://localhost:3000"
 
 import pytest

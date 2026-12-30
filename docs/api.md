@@ -1,4 +1,4 @@
-# API — Phases 1 à 7
+# API — Phases 1 à 8
 
 Base locale : `http://localhost:8000/api`.
 
@@ -139,8 +139,11 @@ Les annonces publiées sont publiques via `GET /announcements`; les apprenants p
 - `POST /certificates/issue` avec `{"learning_path_id": 1}` : émission idempotente après validation des prérequis.
 - `GET /certificates/mine`, `GET /certificates/verify/{uid}` et `GET /certificates/{uid}/pdf` : liste, vérification publique et PDF.
 
-## Santé
+## Production et santé — Phase 8
 
-`GET /health`
+- `GET /health` : liveness de l’API avec sa version.
+- `GET /health/ready` : readiness PostgreSQL et, si `REDIS_REQUIRED=true`, Redis. Retourne `503` si une dépendance obligatoire est indisponible.
+- `GET /admin/metrics` : métriques HTTP locales à processus, réservées aux administrateurs.
+- Toutes les réponses HTTP ont des en-têtes de sécurité et un `X-Request-ID`; HSTS est actif sur les requêtes HTTPS.
 
 Les erreurs de validation FastAPI utilisent le format standard `detail`. Les identifiants invalides retournent `401`, un compte inactif `403`, et un email ou nom d’utilisateur déjà utilisé `400`.

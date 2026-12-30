@@ -1,4 +1,4 @@
-# Architecture DATA QUEST — Phases 1 à 7
+# Architecture DATA QUEST — Phases 1 à 8
 
 ## Principe
 
@@ -26,8 +26,10 @@ PostgreSQL            Redis
 
 ## Modules backend
 
-- `app/config.py` : configuration par variables d’environnement.
-- `app/database.py` : engine SQLAlchemy et session.
+- `app/config.py` : configuration par variables d’environnement et validation de la configuration production.
+- `app/middleware.py` : en-têtes de sécurité et identifiant de requête.
+- `app/monitoring.py` : métriques HTTP locales à processus, accessibles via l’administration.
+- `app/database.py` : engine SQLAlchemy et session avec `pool_pre_ping`.
 - `app/models.py` : utilisateurs et graphe pédagogique.
 - `app/security.py` : bcrypt et JWT.
 - `app/deps.py` : dépendance d’authentification.
@@ -40,8 +42,9 @@ PostgreSQL            Redis
 - `app/admin_service.py` et `app/routers/admin.py` : RBAC, analytics, announcements, reports, audit et review des projets.
 - `app/practice/` : abstraction d’exécution et provider Docker isolé.
 - `app/practice_service.py`, `app/certificate_pdf.py` et `app/routers/practice.py` : projets, examens, certificats et PDF.
+- `frontend/next.config.mjs` : en-têtes de sécurité, CSP, compression et configuration de production Next.js.
 - `frontend/public/` : manifest PWA, icônes et service worker.
-- `app/routers/` : endpoints auth, health, learning, gamification, AI, subscriptions et administration.
+- `app/routers/` : endpoints auth, health/readiness, learning, gamification, AI, subscriptions, practice et administration.
 - `migrations/` : schéma versionné avec Alembic.
 
 ## Décisions
@@ -51,5 +54,6 @@ PostgreSQL            Redis
 - Les corrections et explications ne sont exposées qu’après soumission d’un exercice.
 - Les completion et transactions XP sont idempotentes pour éviter les doubles récompenses.
 - Les fonctionnalités non disponibles sont marquées avec leur phase dans l’interface.
-- PostgreSQL est le stockage principal. Redis est configuré pour le cache et les quotas de production.
+- PostgreSQL est le stockage principal. Redis est configuré pour le cache et les quotas de production et peut être obligatoire pour la readiness.
+- En production, les migrations Alembic sont exécutées avant Uvicorn ; FastAPI ne crée pas le schéma avec `create_all`.
 - Le code étudiant n’est jamais exécuté dans le backend : il utilise un conteneur Docker isolé, sans réseau ni accès aux secrets.
