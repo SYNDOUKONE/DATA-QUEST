@@ -1,4 +1,4 @@
-# Architecture DATA QUEST — Phases 1 à 6
+# Architecture DATA QUEST — Phases 1 à 7
 
 ## Principe
 
@@ -37,7 +37,9 @@ PostgreSQL            Redis
 - `app/gamification_service.py` : niveaux, streaks, hearts, gems, badges, défis et classements.
 - `app/ai/` : provider Mistral, service QUESTY, prompts, quotas et schémas.
 - `app/payments/` et `app/subscription_service.py` : provider de paiement abstrait et workflows freemium.
-- `app/admin_service.py` et `app/routers/admin.py` : RBAC, analytics, announcements, reports et audit.
+- `app/admin_service.py` et `app/routers/admin.py` : RBAC, analytics, announcements, reports, audit et review des projets.
+- `app/practice/` : abstraction d’exécution et provider Docker isolé.
+- `app/practice_service.py`, `app/certificate_pdf.py` et `app/routers/practice.py` : projets, examens, certificats et PDF.
 - `frontend/public/` : manifest PWA, icônes et service worker.
 - `app/routers/` : endpoints auth, health, learning, gamification, AI, subscriptions et administration.
 - `migrations/` : schéma versionné avec Alembic.
@@ -49,4 +51,5 @@ PostgreSQL            Redis
 - Les corrections et explications ne sont exposées qu’après soumission d’un exercice.
 - Les completion et transactions XP sont idempotentes pour éviter les doubles récompenses.
 - Les fonctionnalités non disponibles sont marquées avec leur phase dans l’interface.
-- PostgreSQL est le stockage principal ; Redis est prêt pour le cache et les quotas des phases suivantes.
+- PostgreSQL est le stockage principal. Redis est configuré pour le cache et les quotas de production.
+- Le code étudiant n’est jamais exécuté dans le backend : il utilise un conteneur Docker isolé, sans réseau ni accès aux secrets.

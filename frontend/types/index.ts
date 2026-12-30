@@ -359,3 +359,64 @@ export type AdminReport = {
   status: "open" | "reviewed" | "closed";
   created_at: string;
 };
+
+export type ExecutionResult = {
+  exit_code: number;
+  stdout: string;
+  stderr: string;
+  duration_ms: number;
+};
+
+export type ProjectRead = {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  school_name: string;
+  objectives: string[];
+  prerequisites: string[];
+  dataset: Record<string, unknown>;
+  instructions: string;
+  deliverables: string[];
+  rubric: Record<string, number>;
+};
+
+export type ProjectSubmissionRead = {
+  id: number;
+  project_id: number;
+  content: string;
+  status: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+};
+
+export type AssessmentQuestionPublic = {
+  id: string;
+  prompt: string;
+  options: string[] | null;
+};
+
+export type AssessmentRead = {
+  id: number;
+  learning_path_id: number;
+  title: string;
+  description: string;
+  passing_score: number;
+  questions: AssessmentQuestionPublic[];
+};
+
+export type AssessmentAttemptResult = {
+  assessment_id: number;
+  score: number;
+  passed: boolean;
+  corrections: Array<{ id: string; is_correct: boolean; correct_answer: string; explanation: string }>;
+};
+
+export type CertificateRead = {
+  id: number;
+  certificate_uid: string;
+  learning_path_title: string;
+  learner_name: string;
+  issued_at: string;
+  verification_url: string;
+};

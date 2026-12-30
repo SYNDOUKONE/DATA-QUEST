@@ -1,4 +1,4 @@
-# API — Phases 1 à 6
+# API — Phases 1 à 7
 
 Base locale : `http://localhost:8000/api`.
 
@@ -127,6 +127,17 @@ Les endpoints `/admin/*` sont protégés par RBAC :
 Endpoints principaux : `GET /admin/overview`, `GET/PATCH /admin/users`, `POST/PATCH /admin/schools`, `POST /admin/courses|modules|lessons|exercises`, `PATCH /admin/exercises/{id}`, `GET/POST/PATCH /admin/announcements`, `GET /admin/reports`, `PATCH /admin/reports/{id}`, `GET /admin/ai-usage`, `GET /admin/subscriptions`, `GET /admin/audit-logs`.
 
 Les annonces publiées sont publiques via `GET /announcements`; les apprenants peuvent créer un report via `POST /reports`.
+
+## Pratique et certificats — Phase 7
+
+- `POST /practice/execute` avec `{"language": "python|sql", "code": "..."}` : exécution isolée, ou `503` si le service est indisponible.
+- `GET /projects`, `GET /projects/{slug}` et `POST /projects/{id}/submit` : catalogue et soumissions de projets.
+- `GET /project-submissions` : soumissions du learner.
+- `PATCH /admin/project-submissions/{id}` avec `{"status": "approved|rejected"}` : review RBAC.
+- `GET /assessments` et `GET /assessments/{id}` : examens sans réponses correctes.
+- `POST /assessments/{id}/attempt` avec `{"answers": {"q1": "..."}}` : notation et corrections après submission.
+- `POST /certificates/issue` avec `{"learning_path_id": 1}` : émission idempotente après validation des prérequis.
+- `GET /certificates/mine`, `GET /certificates/verify/{uid}` et `GET /certificates/{uid}/pdf` : liste, vérification publique et PDF.
 
 ## Santé
 

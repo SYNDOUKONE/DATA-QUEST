@@ -2,7 +2,7 @@
 
 **Learn Data. Build Intelligence. Level Up.**
 
-DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 6** : application Next.js/PWA, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI, freemium et administration RBAC.
+DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 7** : application Next.js/PWA, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI, freemium, administration RBAC, projets, évaluations, exécution isolée et certificats.
 
 ## Stack
 
@@ -16,6 +16,7 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Freemium : plans configurables, subscriptions, payments, quotas Premium, annulation et expiration.
 - Mobile/PWA : manifest installable, icônes, service worker, page offline et safe areas.
 - Administration : rôles student/instructor/administrator/super_admin, RBAC, analytics, announcements, reports et audit.
+- Pratique : exécution Python/SQL dans des conteneurs isolés, projets avec review, examens notés et certificats vérifiables en PDF.
 
 ## Écosystème pédagogique
 
@@ -128,6 +129,14 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | GET/POST/PATCH | `/api/admin/schools` | Gestion des écoles |
 | GET | `/api/admin/audit-logs` | Journal d’audit |
 | GET | `/api/announcements` | Annonces publiques publiées |
+| POST | `/api/practice/execute` | Exécuter Python/SQL dans un conteneur isolé |
+| GET | `/api/projects`, `/api/projects/{slug}` | Lister les projets ou en lire le détail |
+| POST | `/api/projects/{id}/submit` | Soumettre un projet pour review |
+| GET | `/api/assessments` | Lister les examens sans corrections |
+| POST | `/api/assessments/{id}/attempt` | Soumettre et noter un examen |
+| POST | `/api/certificates/issue` | Émettre un certificat après validation |
+| GET | `/api/certificates/verify/{uid}` | Vérifier publiquement un certificat |
+| GET | `/api/certificates/{uid}/pdf` | Télécharger le certificat PDF |
 
 ## Feuille de route
 
@@ -137,9 +146,9 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 - **Phase 4 — AI** : livrée avec QUESTY AI, Mistral API, contexte et quotas.
 - **Phase 5 — Premium** : livrée avec plans freemium, quotas Premium et workflows d’abonnement.
 - **Phase 6 — Admin** : livrée avec RBAC, gestion du contenu, utilisateurs, analytics, announcements, reports et audit.
-- **Phase 7 — Pratique** : environnements isolés, projets, examens et certificats.
+- **Phase 7 — Pratique** : livrée avec environnements isolés, projets, examens et certificats.
 - **Phase 8 — Production** : sécurité, performance, déploiement et monitoring.
 
 ## Sécurité
 
-Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. L’exécution de code étudiant, les paiements et les quotas IA ne sont pas activés dans ces phases.
+Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. L’exécution de code étudiant est désactivée par défaut et exige Docker ; les paiements et les appels Mistral restent indisponibles tant que leurs providers ne sont pas configurés.

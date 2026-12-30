@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models
 from app.config import settings
 from app.database import Base, SessionLocal, engine
-from app.routers import admin, ai, auth, community, gamification, health, learning, subscriptions
+from app.routers import admin, ai, auth, community, gamification, health, learning, practice, subscriptions
 from app.seed import seed_database
 
 
@@ -21,8 +21,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.6.0",
-    description="DATA QUEST API — Learning, AI, freemium and administration",
+    version="0.7.0",
+    description="DATA QUEST API — Learning, AI, freemium, administration and practical environment",
     lifespan=lifespan,
 )
 
@@ -42,6 +42,7 @@ app.include_router(ai.router, prefix="/api")
 app.include_router(subscriptions.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(community.router, prefix="/api")
+app.include_router(practice.router, prefix="/api")
 
 
 @app.get("/", tags=["root"])

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Award,
   BarChart3,
   Crown,
   FolderKanban,
@@ -27,10 +28,11 @@ import type { User } from "@/types";
 const desktopLinks = [
   { href: "/dashboard", label: "Accueil", icon: Home },
   { href: "/dashboard/parcours", label: "Parcours", icon: Map },
-  { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
+  { href: "/dashboard/practice", label: "Pratique", icon: Dumbbell },
   { href: "/dashboard/classement", label: "Classement", icon: Trophy },
   { href: "/dashboard/premium", label: "Premium", icon: Crown },
-  { href: "/dashboard#projets", label: "Projets", icon: FolderKanban },
+  { href: "/dashboard/projects", label: "Projets", icon: FolderKanban },
+  { href: "/dashboard/certificates", label: "Certificats", icon: Award },
   { href: "/dashboard/questy", label: "Questy AI", icon: Sparkles },
   { href: "/dashboard#profil", label: "Profil", icon: UserRound },
 ];
@@ -38,7 +40,7 @@ const desktopLinks = [
 const mobileLinks = [
   { href: "/dashboard", label: "Accueil", icon: Home },
   { href: "/dashboard/parcours", label: "Parcours", icon: Map },
-  { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
+  { href: "/dashboard/practice", label: "Pratique", icon: Dumbbell },
   { href: "/dashboard/classement", label: "Classement", icon: Trophy },
   { href: "/dashboard/premium", label: "Premium", icon: Crown },
   { href: "/dashboard#profil", label: "Profil", icon: UserRound },
@@ -65,7 +67,10 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
               (label === "Classement" && pathname.startsWith("/dashboard/classement")) ||
               (label === "Questy AI" && pathname.startsWith("/dashboard/questy")) ||
               (label === "Premium" && pathname.startsWith("/dashboard/premium")) ||
-              (label === "Admin" && pathname.startsWith("/dashboard/admin"));
+              (label === "Admin" && pathname.startsWith("/dashboard/admin")) ||
+              (label === "Pratique" && pathname.startsWith("/dashboard/practice")) ||
+              (label === "Projets" && pathname.startsWith("/dashboard/projects")) ||
+              (label === "Certificats" && pathname.startsWith("/dashboard/certificates"));
             return (
               <Link
                 key={label}
