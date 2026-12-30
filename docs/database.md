@@ -1,4 +1,4 @@
-# Base de données — Phases 1 à 4
+# Base de données — Phases 1 à 5
 
 ## Table `users`
 
@@ -47,4 +47,8 @@ La migration `0003_gamification.py` ajoute :
 
 La migration `0004_ai.py` ajoute `ai_conversations`, `ai_messages` et `ai_usage` pour persister les conversations, messages et la consommation des providers.
 
-Les futures phases ajouteront les abonnements, projets, certificats et logs d’administration.
+## Freemium — Phase 5
+
+La migration `0005_subscriptions.py` ajoute `subscription_plans`, `user_subscriptions` et `payments` pour les plans configurables, les périodes d’abonnement et l’historique des paiements.
+
+Les futures phases ajouteront les projets, certificats et logs d’administration.

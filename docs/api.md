@@ -1,4 +1,4 @@
-# API — Phases 1 à 4
+# API — Phases 1 à 5
 
 Base locale : `http://localhost:8000/api`.
 
@@ -106,6 +106,15 @@ Les niveaux sont Beginner, Explorer, Apprentice, Practitioner, Advanced, Expert 
 - `GET /ai/usage` : requêtes quotidiennes, tokens et limite par minute.
 
 En l’absence de `MISTRAL_API_KEY`, les endpoints de génération retournent `503`. Les quotas dépassés retournent `429`.
+
+## Freemium — Phase 5
+
+- `GET /subscriptions/plans` : plans actifs avec prix, devise et fonctionnalités.
+- `GET /subscriptions/status` : plan courant, statut Premium, période et historique de facturation.
+- `POST /subscriptions/checkout` avec `{"plan_slug": "premium", "return_url": "..."}` : crée un paiement pending.
+- `POST /subscriptions/cancel` et `POST /subscriptions/resume` : gèrent le renouvellement.
+
+Un checkout pending n’accorde jamais Premium. L’activation nécessite une confirmation du provider de paiement. Sans provider configuré, le checkout retourne `503`.
 
 ## Santé
 

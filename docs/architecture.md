@@ -1,4 +1,4 @@
-# Architecture DATA QUEST — Phases 1 à 4
+# Architecture DATA QUEST — Phases 1 à 5
 
 ## Principe
 
@@ -36,7 +36,8 @@ PostgreSQL            Redis
 - `app/learning_service.py` : corrections, progression et rewards XP.
 - `app/gamification_service.py` : niveaux, streaks, hearts, gems, badges, défis et classements.
 - `app/ai/` : provider Mistral, service QUESTY, prompts, quotas et schémas.
-- `app/routers/` : endpoints auth, health, learning, gamification et AI.
+- `app/payments/` et `app/subscription_service.py` : provider de paiement abstrait et workflows freemium.
+- `app/routers/` : endpoints auth, health, learning, gamification, AI et subscriptions.
 - `migrations/` : schéma versionné avec Alembic.
 
 ## Décisions

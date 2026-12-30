@@ -2,7 +2,7 @@
 
 **Learn Data. Build Intelligence. Level Up.**
 
-DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 4** : application Next.js, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification et QUESTY AI.
+DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 5** : application Next.js, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI et freemium.
 
 ## Stack
 
@@ -13,6 +13,7 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Learning Engine : écoles, parcours, cours, modules, leçons, exercices, corrections et progression.
 - Gamification : niveaux, streaks avec fuseau horaire, hearts, gems, badges, défis quotidiens, amitiés et classements.
 - IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, quotas et suivi des tokens.
+- Freemium : plans configurables, subscriptions, payments, quotas Premium, annulation et expiration.
 
 ## Écosystème pédagogique
 
@@ -115,6 +116,11 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | POST | `/api/ai/hints/{id}` | Obtenir un indice sans réponse directe |
 | POST | `/api/ai/exercises` | Générer des exercices JSON validés |
 | GET | `/api/ai/usage` | Consulter les quotas et la consommation IA |
+| GET | `/api/subscriptions/plans` | Lister les formules Free et Premium |
+| GET | `/api/subscriptions/status` | Statut d’abonnement et historique |
+| POST | `/api/subscriptions/checkout` | Créer un checkout provider |
+| POST | `/api/subscriptions/cancel` | Annuler au prochain renouvellement |
+| POST | `/api/subscriptions/resume` | Réactiver le renouvellement |
 
 ## Feuille de route
 
@@ -122,7 +128,7 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 - **Phase 2 — Learning Engine** : livrée.
 - **Phase 3 — Gamification** : livrée.
 - **Phase 4 — AI** : livrée avec QUESTY AI, Mistral API, contexte et quotas.
-- **Phase 5 — Premium** : plans freemium et contrôle d’accès backend.
+- **Phase 5 — Premium** : livrée avec plans freemium, quotas Premium et workflows d’abonnement.
 - **Phase 6 — Admin** : gestion du contenu, utilisateurs, analytics et audit.
 - **Phase 7 — Pratique** : environnements isolés, projets, examens et certificats.
 - **Phase 8 — Production** : sécurité, performance, déploiement et monitoring.
