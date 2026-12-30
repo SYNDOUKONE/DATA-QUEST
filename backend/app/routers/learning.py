@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app import learning_service
+from app import gamification_service, learning_service
 from app.database import get_db
 from app.deps import get_current_user
 from app.learning_schemas import (
@@ -53,6 +53,7 @@ def submit_exercise(
     result = learning_service.submit_exercise(db, current_user, exercise_id, payload.answer)
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercise not found")
+    gamification_service.record_activity(db, current_user, incorrect=not result.is_correct)
     return result
 
 
@@ -65,6 +66,7 @@ def complete_lesson(
     result = learning_service.complete_lesson(db, current_user, lesson_id)
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
+    gamification_service.record_activity(db, current_user)
     return result
 
 

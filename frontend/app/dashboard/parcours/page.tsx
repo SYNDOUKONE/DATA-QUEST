@@ -96,6 +96,7 @@ export default function PathsPage() {
                           <ArrowRight className="h-5 w-5 shrink-0 text-brand-600 transition group-hover:translate-x-1" />
                         </div>
                         <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{path.description}</p>
+                        <p className="mt-2 text-xs font-semibold text-brand-600 dark:text-brand-100">{path.lesson_count} modules avec leçon et quiz</p>
                         <div className="mt-5">
                           <div className="mb-2 flex items-center justify-between text-xs font-semibold">
                             <span>{path.completed_count}/{path.lesson_count} leçons terminées</span>

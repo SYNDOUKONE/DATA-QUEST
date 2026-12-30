@@ -127,3 +127,76 @@ export type ProgressSummary = {
   completion_rate: number;
   last_completed_at: string | null;
 };
+
+export type LevelInfo = {
+  level: number;
+  name: string;
+  current_xp: number;
+  next_level_xp: number | null;
+  progress_rate: number;
+};
+
+export type BadgeRead = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  icon: string;
+  awarded: boolean;
+  awarded_at: string | null;
+};
+
+export type GamificationSummary = {
+  total_xp: number;
+  level: LevelInfo;
+  current_streak: number;
+  longest_streak: number;
+  hearts: number;
+  gems: number;
+  is_listed: boolean;
+  timezone: string;
+  badges: BadgeRead[];
+};
+
+export type ChallengeRead = {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  xp_reward: number;
+  gems_reward: number;
+  claimed: boolean;
+};
+
+export type ChallengeClaimResult = {
+  challenge_id: number;
+  claimed: boolean;
+  xp_awarded: number;
+  gems_awarded: number;
+  total_xp: number;
+  total_gems: number;
+};
+
+export type LeaderboardEntry = {
+  rank: number;
+  user_id: number;
+  username: string;
+  total_xp: number;
+};
+
+export type LeaderboardResponse = {
+  period: string;
+  entries: LeaderboardEntry[];
+};
+
+export type HeartRecoveryResult = {
+  hearts: number;
+  gems: number;
+  recovered: boolean;
+};
+
+export type FriendRead = {
+  id: number;
+  username: string;
+  added: boolean;
+};

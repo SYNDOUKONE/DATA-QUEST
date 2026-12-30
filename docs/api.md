@@ -1,4 +1,4 @@
-# API — Phases 1 et 2
+# API — Phases 1 à 3
 
 Base locale : `http://localhost:8000/api`.
 
@@ -82,6 +82,21 @@ Crée la progression si elle n’existe pas et attribue les XP de leçon une seu
 `GET /learning/progress`
 
 Retourne `total_xp`, `completed_lessons`, `total_lessons`, `completion_rate` et `last_completed_at`.
+
+## Gamification — Phase 3
+
+Tous ces endpoints exigent un jeton JWT.
+
+- `GET /gamification/summary` : XP, niveau, streak, hearts, gems, fuseau, confidentialité et badges.
+- `PATCH /gamification/timezone` avec `{"timezone": "Africa/Abidjan"}` : met à jour le fuseau des streaks.
+- `PATCH /gamification/privacy` avec `{"is_listed": false}` : contrôle la visibilité au classement.
+- `POST /gamification/hearts/recover` : récupère un heart pour 20 gems si possible.
+- `GET /gamification/challenges` : liste les défis actifs du jour UTC.
+- `POST /gamification/challenges/{slug}/claim` : valide un défi une seule fois et attribue XP/gems.
+- `GET /gamification/leaderboards?period=global|weekly|monthly|friends` : retourne les entrées classées par XP.
+- `POST /gamification/friends/{username}` : ajoute un ami au classement friends.
+
+Les niveaux sont Beginner, Explorer, Apprentice, Practitioner, Advanced, Expert et Master. Les seuils sont respectivement 0, 100, 300, 600, 1 000, 1 500 et 2 200 XP.
 
 ## Santé
 

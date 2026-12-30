@@ -1,4 +1,4 @@
-# Architecture DATA QUEST — Phases 1 et 2
+# Architecture DATA QUEST — Phases 1 à 3
 
 ## Principe
 
@@ -31,9 +31,11 @@ PostgreSQL            Redis
 - `app/models.py` : utilisateurs et graphe pédagogique.
 - `app/security.py` : bcrypt et JWT.
 - `app/deps.py` : dépendance d’authentification.
-- `app/seed.py` : contenu Python Academy idempotent.
+- `app/catalog_data.py` : définition des 8 écoles et de leurs 113 modules PART 4.
+- `app/seed.py` et `app/gamification_seed.py` : catalogue, badges et défis idempotents.
 - `app/learning_service.py` : corrections, progression et rewards XP.
-- `app/routers/` : endpoints auth, health et learning.
+- `app/gamification_service.py` : niveaux, streaks, hearts, gems, badges, défis et classements.
+- `app/routers/` : endpoints auth, health, learning et gamification.
 - `migrations/` : schéma versionné avec Alembic.
 
 ## Décisions
