@@ -1,0 +1,118 @@
+"use client";
+
+import {
+  BarChart3,
+  FolderKanban,
+  Home,
+  LogOut,
+  Map,
+  Sparkles,
+  Trophy,
+  UserRound,
+  Dumbbell,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/components/auth-provider";
+import { cn } from "@/lib/utils";
+import type { User } from "@/types";
+
+const desktopLinks = [
+  { href: "/dashboard", label: "Accueil", icon: Home },
+  { href: "/dashboard#parcours", label: "Parcours", icon: Map },
+  { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
+  { href: "/dashboard#classement", label: "Classement", icon: Trophy },
+  { href: "/dashboard#projets", label: "Projets", icon: FolderKanban },
+  { href: "/dashboard#questy", label: "Questy AI", icon: Sparkles },
+  { href: "/dashboard#profil", label: "Profil", icon: UserRound },
+];
+
+const mobileLinks = [
+  { href: "/dashboard", label: "Accueil", icon: Home },
+  { href: "/dashboard#parcours", label: "Parcours", icon: Map },
+  { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
+  { href: "/dashboard#classement", label: "Classement", icon: Trophy },
+  { href: "/dashboard#profil", label: "Profil", icon: UserRound },
+];
+
+export function AppShell({ children, user }: { children: ReactNode; user: User }) {
+  const pathname = usePathname();
+  const { logout } = useAuth();
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 lg:flex">
+        <Link href="/dashboard" aria-label="DATA QUEST — Accueil">
+          <Logo />
+        </Link>
+        <nav className="mt-10 flex flex-1 flex-col gap-1" aria-label="Navigation principale">
+          {desktopLinks.map(({ href, label, icon: Icon }) => {
+            const isActive = label === "Accueil" && pathname === "/dashboard";
+            return (
+              <Link
+                key={label}
+                href={href}
+                className={cn(
+                  "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-brand-100",
+                  isActive && "bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-100",
+                )}
+              >
+                <Icon className="h-5 w-5" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="rounded-2xl bg-brand-50 p-4 dark:bg-slate-800">
+          <p className="text-sm font-bold text-brand-700 dark:text-brand-100">QUESTY est là pour vous</p>
+          <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Votre copilote d’apprentissage arrive en Phase 4.</p>
+        </div>
+      </aside>
+
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 sm:px-6 lg:px-8">
+          <Link href="/dashboard" className="lg:hidden" aria-label="DATA QUEST — Accueil">
+            <Logo />
+          </Link>
+          <div className="hidden items-center gap-2 lg:flex">
+            <BarChart3 className="h-5 w-5 text-brand-600" />
+            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">Espace apprenant</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-bold">{user.username}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={logout} aria-label="Se déconnecter">
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Quitter</span>
+            </Button>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</main>
+      </div>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-slate-200 bg-white px-2 py-2 dark:border-slate-800 dark:bg-slate-900 lg:hidden"
+        aria-label="Navigation mobile"
+      >
+        {mobileLinks.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={label}
+            href={href}
+            className="flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 py-2 text-[10px] font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400"
+          >
+            <Icon className="h-5 w-5" />
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
