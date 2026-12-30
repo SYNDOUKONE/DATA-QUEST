@@ -1,8 +1,10 @@
-# API — Phase 1
+# API — Phases 1 et 2
 
 Base locale : `http://localhost:8000/api`.
 
-## Inscription
+## Authentification
+
+### Inscription
 
 `POST /auth/register`
 
@@ -16,7 +18,7 @@ Base locale : `http://localhost:8000/api`.
 
 Réponse `201` : profil utilisateur sans mot de passe ni hash.
 
-## Connexion
+### Connexion
 
 `POST /auth/login`
 
@@ -29,15 +31,57 @@ Réponse `201` : profil utilisateur sans mot de passe ni hash.
 
 Réponse : `access_token`, `token_type` et `user`.
 
-## Profil courant
+### Profil courant
 
 `GET /auth/me`
 
-Header requis :
+Header requis pour les endpoints-learning :
 
 ```text
 Authorization: Bearer <access_token>
 ```
+
+## Learning Engine
+
+### Écoles et parcours
+
+`GET /learning/schools`
+
+Retourne les écoles avec leurs paths, le nombre de leçons et le nombre de leçons terminées par l’utilisateur.
+
+### Détail d’un parcours
+
+`GET /learning/paths/python-fondamentaux`
+
+Retourne les cours, modules et résumés de leçons avec leur état `completed`. Les corrections ne sont pas incluses.
+
+### Leçon
+
+`GET /learning/lessons/{id}`
+
+Retourne le contenu structuré et les exercices publics. `correct_answer` et `explanation` sont exclus avant soumission.
+
+### Soumission d’un exercice
+
+`POST /learning/exercises/{id}/submit`
+
+```json
+{"answer": "int"}
+```
+
+La réponse contient `is_correct`, la correction, l’explication, les XP éventuellement attribués et le nouveau total XP. Une bonne réponse ne rapporte des XP qu’une seule fois.
+
+### Completion d’une leçon
+
+`POST /learning/lessons/{id}/complete`
+
+Crée la progression si elle n’existe pas et attribue les XP de leçon une seule fois. Les appels répétés sont idempotents.
+
+### Progression
+
+`GET /learning/progress`
+
+Retourne `total_xp`, `completed_lessons`, `total_lessons`, `completion_rate` et `last_completed_at`.
 
 ## Santé
 

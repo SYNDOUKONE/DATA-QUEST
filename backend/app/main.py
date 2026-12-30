@@ -4,22 +4,25 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
-from app.database import Base, engine
-from app.routers import auth, health
 from app import models
+from app.config import settings
+from app.database import Base, SessionLocal, engine
+from app.routers import auth, health, learning
+from app.seed import seed_database
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        seed_database(db)
     yield
 
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
-    description="DATA QUEST API — Phase 1 authentication foundation",
+    version="0.2.0",
+    description="DATA QUEST API — Authentication and Python learning engine",
     lifespan=lifespan,
 )
 
@@ -33,6 +36,7 @@ app.add_middleware(
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(health.router, prefix="/api")
+app.include_router(learning.router, prefix="/api")
 
 
 @app.get("/", tags=["root"])

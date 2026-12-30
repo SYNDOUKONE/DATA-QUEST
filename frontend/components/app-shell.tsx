@@ -24,7 +24,7 @@ import type { User } from "@/types";
 
 const desktopLinks = [
   { href: "/dashboard", label: "Accueil", icon: Home },
-  { href: "/dashboard#parcours", label: "Parcours", icon: Map },
+  { href: "/dashboard/parcours", label: "Parcours", icon: Map },
   { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
   { href: "/dashboard#classement", label: "Classement", icon: Trophy },
   { href: "/dashboard#projets", label: "Projets", icon: FolderKanban },
@@ -34,7 +34,7 @@ const desktopLinks = [
 
 const mobileLinks = [
   { href: "/dashboard", label: "Accueil", icon: Home },
-  { href: "/dashboard#parcours", label: "Parcours", icon: Map },
+  { href: "/dashboard/parcours", label: "Parcours", icon: Map },
   { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
   { href: "/dashboard#classement", label: "Classement", icon: Trophy },
   { href: "/dashboard#profil", label: "Profil", icon: UserRound },
@@ -52,7 +52,9 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
         </Link>
         <nav className="mt-10 flex flex-1 flex-col gap-1" aria-label="Navigation principale">
           {desktopLinks.map(({ href, label, icon: Icon }) => {
-            const isActive = label === "Accueil" && pathname === "/dashboard";
+            const isActive =
+              (label === "Accueil" && pathname === "/dashboard") ||
+              (label === "Parcours" && pathname.startsWith("/dashboard/parcours"));
             return (
               <Link
                 key={label}
