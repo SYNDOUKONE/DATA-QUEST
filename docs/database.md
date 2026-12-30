@@ -1,4 +1,4 @@
-# Base de données — Phases 1 à 6
+# Base de données — Phases 1 à 7
 
 ## Table `users`
 
@@ -55,4 +55,12 @@ La migration `0005_subscriptions.py` ajoute `subscription_plans`, `user_subscrip
 
 La migration `0006_admin.py` ajoute le rôle `users.role`, `audit_logs`, `announcements` et `reports`.
 
-Les futures phases ajouteront les projets et certificats.
+## Pratique et certificats — Phase 7
+
+La migration `0007_practice.py` ajoute `projects`, `project_submissions`, `assessments`, `assessment_attempts` et `certificates`.
+
+- `projects` contient les objectifs, prérequis, dataset, instructions, livrables et rubriques.
+- `project_submissions` suit le statut `pending`, `approved` ou `rejected` d’une soumission.
+- `assessments.questions` stocke les questions JSON ; les réponses correctes restent exclues des lectures publiques.
+- `assessment_attempts` persiste score et réussite.
+- `certificates` possède une contrainte unique sur `certificate_uid` ; l’émission est également idempotente par utilisateur et parcours dans le service.

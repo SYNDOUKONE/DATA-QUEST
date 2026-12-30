@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.catalog_data import SCHOOL_SPECS
 from app.config import settings
 from app.gamification_seed import seed_gamification
+from app.practice_seed import seed_practice_content
 from app.subscription_seed import seed_subscription_plans
 from app.models import Course, Exercise, Lesson, LearningPath, Module, School, User
 
@@ -222,6 +223,7 @@ def seed_database(db: Session) -> None:
         ensure_school(db, spec)
     seed_gamification(db)
     seed_subscription_plans(db)
+    seed_practice_content(db)
     if settings.bootstrap_super_admin_email:
         administrator = db.scalar(select(User).where(User.email == settings.bootstrap_super_admin_email))
         if administrator is not None:

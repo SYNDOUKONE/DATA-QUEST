@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     payment_api_key: str | None = None
     payment_provider_name: str = "custom"
     bootstrap_super_admin_email: str | None = None
+    code_execution_enabled: bool = False
+    code_execution_timeout_seconds: int = 5
+    code_execution_max_chars: int = 4000
+    certificate_base_url: str = "http://localhost:3000/certificates"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

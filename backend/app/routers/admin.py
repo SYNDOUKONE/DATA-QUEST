@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -22,7 +24,8 @@ from app.admin_schemas import (
 )
 from app.database import get_db
 from app.deps import require_administrator, require_content_manager, require_super_administrator
-from app.models import Announcement, Course, Exercise, Lesson, Module, Report, School, User
+from app.models import Announcement, Course, Exercise, Lesson, Module, ProjectSubmission, Report, School, User
+from app.practice_schemas import ProjectSubmissionReview
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -249,6 +252,22 @@ def update_report(
     report.status = payload.status
     commit_action(db, current_user, "report.updated", "report", report.id, {"status": report.status})
     return {"id": report.id, "status": report.status}
+
+
+@router.patch("/project-submissions/{submission_id}")
+def review_project_submission(
+    submission_id: int,
+    payload: ProjectSubmissionReview,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_administrator),
+):
+    submission = db.get(ProjectSubmission, submission_id)
+    if submission is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project submission not found")
+    submission.status = payload.status
+    submission.reviewed_at = datetime.now(timezone.utc)
+    commit_action(db, current_user, "project_submission.reviewed", "project_submission", submission.id, {"status": submission.status})
+    return {"id": submission.id, "status": submission.status, "reviewed_at": submission.reviewed_at}
 
 
 @router.get("/ai-usage", response_model=list[AIUsageAdminRead])

@@ -368,6 +368,82 @@ class Announcement(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
 
 
+class Project(Base):
+    __tablename__ = "projects"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    school_id: Mapped[int] = mapped_column(ForeignKey("schools.id", ondelete="CASCADE"), nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(180), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    objectives: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    prerequisites: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    dataset: Mapped[dict] = mapped_column(JSON, nullable=False)
+    instructions: Mapped[str] = mapped_column(Text, nullable=False)
+    deliverables: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    rubric: Mapped[dict] = mapped_column(JSON, nullable=False)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    school: Mapped[School] = relationship()
+    submissions: Mapped[list[ProjectSubmission]] = relationship(back_populates="project", cascade="all, delete-orphan")
+
+
+class ProjectSubmission(Base):
+    __tablename__ = "project_submissions"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    user: Mapped[User] = relationship()
+    project: Mapped[Project] = relationship(back_populates="submissions")
+
+
+class Assessment(Base):
+    __tablename__ = "assessments"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    learning_path_id: Mapped[int] = mapped_column(ForeignKey("learning_paths.id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(180), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    passing_score: Mapped[int] = mapped_column(Integer, default=70, nullable=False)
+    questions: Mapped[list[dict]] = mapped_column(JSON, nullable=False)
+
+    learning_path: Mapped[LearningPath] = relationship()
+    attempts: Mapped[list[AssessmentAttempt]] = relationship(back_populates="assessment", cascade="all, delete-orphan")
+
+
+class AssessmentAttempt(Base):
+    __tablename__ = "assessment_attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    assessment_id: Mapped[int] = mapped_column(ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False, index=True)
+    score: Mapped[int] = mapped_column(Integer, nullable=False)
+    passed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    user: Mapped[User] = relationship()
+    assessment: Mapped[Assessment] = relationship(back_populates="attempts")
+
+
+class Certificate(Base):
+    __tablename__ = "certificates"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    learning_path_id: Mapped[int] = mapped_column(ForeignKey("learning_paths.id", ondelete="CASCADE"), nullable=False, index=True)
+    certificate_uid: Mapped[str] = mapped_column(String(80), unique=True, index=True, nullable=False)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    user: Mapped[User] = relationship()
+    learning_path: Mapped[LearningPath] = relationship()
+
+
 class Report(Base):
     __tablename__ = "reports"
 
