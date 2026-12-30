@@ -22,10 +22,11 @@ def test_python_path_and_lesson_hide_corrections(client):
     schools = client.get("/api/learning/schools", headers=headers)
     assert schools.status_code == 200
     assert schools.json()[0]["slug"] == "python-academy"
-    assert schools.json()[0]["learning_paths"][0]["lesson_count"] == 3
+    assert len(schools.json()) == 8
+    assert schools.json()[0]["learning_paths"][0]["lesson_count"] == 16
 
     path, lesson = first_lesson(client, headers)
-    assert path["lesson_count"] == 3
+    assert path["lesson_count"] == 16
     assert lesson["title"] == "Variables et types de données"
     assert len(lesson["exercises"]) == 2
     assert all("correct_answer" not in exercise for exercise in lesson["exercises"])
@@ -82,8 +83,8 @@ def test_lesson_completion_and_progress_are_idempotent(client):
     assert progress.status_code == 200
     assert progress.json()["total_xp"] == 10
     assert progress.json()["completed_lessons"] == 1
-    assert progress.json()["total_lessons"] == 3
-    assert progress.json()["completion_rate"] == 33.3
+    assert progress.json()["total_lessons"] == 113
+    assert progress.json()["completion_rate"] == round(100 / 113, 1)
 
 
 def test_learning_endpoints_require_authentication(client):

@@ -26,7 +26,7 @@ const desktopLinks = [
   { href: "/dashboard", label: "Accueil", icon: Home },
   { href: "/dashboard/parcours", label: "Parcours", icon: Map },
   { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
-  { href: "/dashboard#classement", label: "Classement", icon: Trophy },
+  { href: "/dashboard/classement", label: "Classement", icon: Trophy },
   { href: "/dashboard#projets", label: "Projets", icon: FolderKanban },
   { href: "/dashboard#questy", label: "Questy AI", icon: Sparkles },
   { href: "/dashboard#profil", label: "Profil", icon: UserRound },
@@ -36,7 +36,7 @@ const mobileLinks = [
   { href: "/dashboard", label: "Accueil", icon: Home },
   { href: "/dashboard/parcours", label: "Parcours", icon: Map },
   { href: "/dashboard#pratique", label: "Pratique", icon: Dumbbell },
-  { href: "/dashboard#classement", label: "Classement", icon: Trophy },
+  { href: "/dashboard/classement", label: "Classement", icon: Trophy },
   { href: "/dashboard#profil", label: "Profil", icon: UserRound },
 ];
 
@@ -54,7 +54,8 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
           {desktopLinks.map(({ href, label, icon: Icon }) => {
             const isActive =
               (label === "Accueil" && pathname === "/dashboard") ||
-              (label === "Parcours" && pathname.startsWith("/dashboard/parcours"));
+              (label === "Parcours" && pathname.startsWith("/dashboard/parcours")) ||
+              (label === "Classement" && pathname.startsWith("/dashboard/classement"));
             return (
               <Link
                 key={label}
