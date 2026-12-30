@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, Crown, Database, Flame, Gem, Heart, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Crown, Database, Flame, Gem, Heart, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -113,6 +113,12 @@ export default function DashboardPage() {
           </Card>
         </Link>
       </section>
+
+      {["instructor", "administrator", "super_admin"].includes(user.role) && (
+        <section className="mt-6">
+          <Link href="/dashboard/admin" className="group block"><Card className="transition group-hover:border-brand-500"><CardContent className="flex items-center gap-4 p-6"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-100"><ShieldCheck className="h-6 w-6" /></span><div className="flex-1"><h2 className="text-xl font-black">Console d’administration</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Gérez les utilisateurs, le contenu, les analytics et les audits selon votre rôle.</p></div><ArrowRight className="h-5 w-5 text-brand-600 transition group-hover:translate-x-1" /></CardContent></Card></Link>
+        </section>
+      )}
 
       <section id="parcours" className="mt-12 scroll-mt-28">
         <div className="flex items-end justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-100">Votre aventure</p><h2 className="mt-2 text-2xl font-black tracking-tight">8 écoles Data & AI</h2></div><Link href="/dashboard/parcours" className="text-sm font-bold text-brand-600 dark:text-brand-100">Voir le catalogue</Link></div>

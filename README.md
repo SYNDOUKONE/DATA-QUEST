@@ -2,7 +2,7 @@
 
 **Learn Data. Build Intelligence. Level Up.**
 
-DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 5** : application Next.js, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI et freemium.
+DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 6** : application Next.js/PWA, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI, freemium et administration RBAC.
 
 ## Stack
 
@@ -14,6 +14,8 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Gamification : niveaux, streaks avec fuseau horaire, hearts, gems, badges, défis quotidiens, amitiés et classements.
 - IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, quotas et suivi des tokens.
 - Freemium : plans configurables, subscriptions, payments, quotas Premium, annulation et expiration.
+- Mobile/PWA : manifest installable, icônes, service worker, page offline et safe areas.
+- Administration : rôles student/instructor/administrator/super_admin, RBAC, analytics, announcements, reports et audit.
 
 ## Écosystème pédagogique
 
@@ -121,6 +123,11 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | POST | `/api/subscriptions/checkout` | Créer un checkout provider |
 | POST | `/api/subscriptions/cancel` | Annuler au prochain renouvellement |
 | POST | `/api/subscriptions/resume` | Réactiver le renouvellement |
+| GET | `/api/admin/overview` | Métriques administration |
+| GET/PATCH | `/api/admin/users` | Gestion des utilisateurs et rôles |
+| GET/POST/PATCH | `/api/admin/schools` | Gestion des écoles |
+| GET | `/api/admin/audit-logs` | Journal d’audit |
+| GET | `/api/announcements` | Annonces publiques publiées |
 
 ## Feuille de route
 
@@ -129,7 +136,7 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 - **Phase 3 — Gamification** : livrée.
 - **Phase 4 — AI** : livrée avec QUESTY AI, Mistral API, contexte et quotas.
 - **Phase 5 — Premium** : livrée avec plans freemium, quotas Premium et workflows d’abonnement.
-- **Phase 6 — Admin** : gestion du contenu, utilisateurs, analytics et audit.
+- **Phase 6 — Admin** : livrée avec RBAC, gestion du contenu, utilisateurs, analytics, announcements, reports et audit.
 - **Phase 7 — Pratique** : environnements isolés, projets, examens et certificats.
 - **Phase 8 — Production** : sécurité, performance, déploiement et monitoring.
 

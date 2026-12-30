@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { AuthProvider } from "@/components/auth-provider";
+import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,23 @@ export const metadata: Metadata = {
     template: "%s · DATA QUEST",
   },
   description: "L’académie interactive et gamifiée pour apprendre la Data, la Data Science et l’Intelligence Artificielle.",
-  icons: { icon: "/favicon.svg" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "DATA QUEST",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: ["/favicon.svg", "/icons/icon-192.png"],
+    apple: "/icons/icon-192.png",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#7c3aed",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -24,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
+        <PwaRegister />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

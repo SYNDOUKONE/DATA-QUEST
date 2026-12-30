@@ -1,4 +1,4 @@
-# API — Phases 1 à 5
+# API — Phases 1 à 6
 
 Base locale : `http://localhost:8000/api`.
 
@@ -115,6 +115,18 @@ En l’absence de `MISTRAL_API_KEY`, les endpoints de génération retournent `5
 - `POST /subscriptions/cancel` et `POST /subscriptions/resume` : gèrent le renouvellement.
 
 Un checkout pending n’accorde jamais Premium. L’activation nécessite une confirmation du provider de paiement. Sans provider configuré, le checkout retourne `503`.
+
+## Administration — Phase 6
+
+Les endpoints `/admin/*` sont protégés par RBAC :
+
+- `require_content_manager` : instructor, administrator, super_admin pour le catalogue.
+- `require_administrator` : administrator, super_admin pour users en lecture, announcements, analytics, reports et audit.
+- `require_super_administrator` : super_admin uniquement pour modifier les rôles.
+
+Endpoints principaux : `GET /admin/overview`, `GET/PATCH /admin/users`, `POST/PATCH /admin/schools`, `POST /admin/courses|modules|lessons|exercises`, `PATCH /admin/exercises/{id}`, `GET/POST/PATCH /admin/announcements`, `GET /admin/reports`, `PATCH /admin/reports/{id}`, `GET /admin/ai-usage`, `GET /admin/subscriptions`, `GET /admin/audit-logs`.
+
+Les annonces publiées sont publiques via `GET /announcements`; les apprenants peuvent créer un report via `POST /reports`.
 
 ## Santé
 

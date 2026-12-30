@@ -21,6 +21,7 @@ class UserRead(BaseModel):
     email: EmailStr
     username: str
     is_active: bool
+    role: str
     created_at: datetime
 
 
