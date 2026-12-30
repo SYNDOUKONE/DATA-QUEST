@@ -2,7 +2,7 @@
 
 **Learn Data. Build Intelligence. Level Up.**
 
-DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 3** : application Next.js, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine et gamification.
+DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 4** : application Next.js, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification et QUESTY AI.
 
 ## Stack
 
@@ -12,7 +12,7 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Authentification : inscription, connexion, bcrypt et JWT.
 - Learning Engine : écoles, parcours, cours, modules, leçons, exercices, corrections et progression.
 - Gamification : niveaux, streaks avec fuseau horaire, hearts, gems, badges, défis quotidiens, amitiés et classements.
-- IA : prévue en Phase 4 avec Mistral API derrière une abstraction de provider.
+- IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, quotas et suivi des tokens.
 
 ## Écosystème pédagogique
 
@@ -111,13 +111,17 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | POST | `/api/gamification/friends/{username}` | Ajouter un ami |
 | PATCH | `/api/gamification/timezone` | Changer le fuseau des streaks |
 | PATCH | `/api/gamification/privacy` | Contrôler la visibilité au classement |
+| POST | `/api/ai/tutor` | Discuter avec QUESTY AI |
+| POST | `/api/ai/hints/{id}` | Obtenir un indice sans réponse directe |
+| POST | `/api/ai/exercises` | Générer des exercices JSON validés |
+| GET | `/api/ai/usage` | Consulter les quotas et la consommation IA |
 
 ## Feuille de route
 
 - **Phase 1 — Foundation** : livrée.
 - **Phase 2 — Learning Engine** : livrée.
 - **Phase 3 — Gamification** : livrée.
-- **Phase 4 — AI** : QUESTY AI avec Mistral API et quotas.
+- **Phase 4 — AI** : livrée avec QUESTY AI, Mistral API, contexte et quotas.
 - **Phase 5 — Premium** : plans freemium et contrôle d’accès backend.
 - **Phase 6 — Admin** : gestion du contenu, utilisateurs, analytics et audit.
 - **Phase 7 — Pratique** : environnements isolés, projets, examens et certificats.

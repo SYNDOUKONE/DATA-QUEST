@@ -1,0 +1,177 @@
+"use client";
+
+import { BarChart3, Lightbulb, Loader2, MessageCircle, Sparkles, Wand2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+
+import { useAuth } from "@/components/auth-provider";
+import { AppShell } from "@/components/app-shell";
+import { PageError, PageLoader } from "@/components/page-state";
+import { QuestyMascot } from "@/components/questy-mascot";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { aiApi } from "@/lib/ai-api";
+import type { ExerciseGenerationResponse, HintResponse, TutorResponse } from "@/types";
+import type { AIQuotaInfo } from "@/types";
+
+function optionalId(value: string) {
+  if (!value.trim()) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+export default function QuestyPage() {
+  const { user, token, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const [question, setQuestion] = useState("");
+  const [lessonId, setLessonId] = useState("");
+  const [tutorResult, setTutorResult] = useState<TutorResponse | null>(null);
+  const [tutorLoading, setTutorLoading] = useState(false);
+  const [hintExerciseId, setHintExerciseId] = useState("");
+  const [hintResult, setHintResult] = useState<HintResponse | null>(null);
+  const [hintLoading, setHintLoading] = useState(false);
+  const [generationLessonId, setGenerationLessonId] = useState("");
+  const [generationCount, setGenerationCount] = useState(1);
+  const [generationResult, setGenerationResult] = useState<ExerciseGenerationResponse | null>(null);
+  const [generationLoading, setGenerationLoading] = useState(false);
+  const [usage, setUsage] = useState<AIQuotaInfo | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !user) router.replace("/login");
+  }, [authLoading, user, router]);
+
+  useEffect(() => {
+    if (!token) return;
+    const authToken = token;
+    let active = true;
+    async function loadUsage() {
+      try {
+        const data = await aiApi.usage(authToken);
+        if (active) setUsage(data);
+      } catch (caughtError) {
+        if (active) setError(caughtError instanceof Error ? caughtError.message : "Impossible de charger les quotas IA.");
+      }
+    }
+    void loadUsage();
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  async function submitTutor(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!token) return;
+    setTutorLoading(true);
+    setError(null);
+    try {
+      const result = await aiApi.tutor(token, question, optionalId(lessonId));
+      setTutorResult(result);
+      setUsage(result.quota);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "QUESTY est indisponible.");
+    } finally {
+      setTutorLoading(false);
+    }
+  }
+
+  async function submitHint(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!token) return;
+    const exerciseId = optionalId(hintExerciseId);
+    if (!exerciseId) return;
+    setHintLoading(true);
+    setError(null);
+    try {
+      const result = await aiApi.hint(token, exerciseId);
+      setHintResult(result);
+      setUsage(result.quota);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "Impossible de générer un indice.");
+    } finally {
+      setHintLoading(false);
+    }
+  }
+
+  async function submitGeneration(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!token) return;
+    const parsedLessonId = optionalId(generationLessonId);
+    if (!parsedLessonId) return;
+    setGenerationLoading(true);
+    setError(null);
+    try {
+      const result = await aiApi.generateExercises(token, parsedLessonId, generationCount);
+      setGenerationResult(result);
+      setUsage(result.quota);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "Impossible de générer des exercices.");
+    } finally {
+      setGenerationLoading(false);
+    }
+  }
+
+  if (authLoading || !user || !token) {
+    return <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950"><PageLoader label="Chargement de QUESTY…" /></main>;
+  }
+
+  return (
+    <AppShell user={user}>
+      <section className="flex flex-col items-start gap-6 rounded-4xl bg-blue-600 p-6 text-white shadow-soft sm:p-8 lg:flex-row lg:items-center">
+        <QuestyMascot className="w-32 shrink-0 drop-shadow-xl" />
+        <div>
+          <Badge className="bg-white/20 text-white">Phase 4 · QUESTY AI</Badge>
+          <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Votre copilote Data & AI</h1>
+          <p className="mt-3 max-w-2xl leading-7 text-blue-100">Posez une question, demandez un indice ou générez des exercices. QUESTY utilise le contexte de votre leçon et ne révèle pas les réponses directement.</p>
+        </div>
+      </section>
+
+      {error && <div className="mt-6"><PageError message={error} /></div>}
+
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2"><MessageCircle className="h-5 w-5 text-brand-600" />Tutorat QUESTY</CardTitle><CardDescription>Expliquez une notion avec le contexte de votre leçon.</CardDescription></CardHeader>
+          <CardContent>
+            <form onSubmit={submitTutor} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-2 text-sm font-semibold">Votre question<textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Pourquoi une liste commence-t-elle à l’index 0 ?" required rows={4} className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-950" /></label>
+              <label className="flex flex-col gap-2 text-sm font-semibold">ID de leçon (optionnel)<Input value={lessonId} onChange={(event) => setLessonId(event.target.value)} placeholder="Ex. 1" inputMode="numeric" /></label>
+              <Button type="submit" disabled={tutorLoading || !question.trim()}>{tutorLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}Demander à QUESTY</Button>
+            </form>
+            {tutorResult && <div className="mt-5 rounded-2xl bg-brand-50 p-4 text-sm leading-6 dark:bg-slate-800"><p className="font-bold text-brand-700 dark:text-brand-100">Réponse de QUESTY</p><p className="mt-2 whitespace-pre-wrap">{tutorResult.answer}</p><p className="mt-3 text-xs text-slate-500">Conversation #{tutorResult.conversation_id} · {tutorResult.usage.total_tokens} tokens</p></div>}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Lightbulb className="h-5 w-5 text-amber-500" />Indice pédagogique</CardTitle><CardDescription>Un indice pour avancer sans recevoir la correction directe.</CardDescription></CardHeader>
+          <CardContent>
+            <form onSubmit={submitHint} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-2 text-sm font-semibold">ID de l’exercice<Input value={hintExerciseId} onChange={(event) => setHintExerciseId(event.target.value)} placeholder="Ex. 1" inputMode="numeric" required /></label>
+              <Button type="submit" variant="secondary" disabled={hintLoading || !hintExerciseId.trim()}>{hintLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lightbulb className="h-4 w-4" />}Obtenir un indice</Button>
+            </form>
+            {hintResult && <div className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:bg-amber-950 dark:text-amber-100"><p className="font-bold">Indice de QUESTY</p><p className="mt-2">{hintResult.hint}</p></div>}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="mt-5">
+        <CardHeader><CardTitle className="flex items-center gap-2"><Wand2 className="h-5 w-5 text-brand-600" />Générateur d’exercices</CardTitle><CardDescription>QUESTY retourne des exercices JSON validés pour relecture pédagogique.</CardDescription></CardHeader>
+        <CardContent>
+          <form onSubmit={submitGeneration} className="grid gap-4 sm:grid-cols-[1fr_160px_auto] sm:items-end">
+            <label className="flex flex-col gap-2 text-sm font-semibold">ID de leçon<Input value={generationLessonId} onChange={(event) => setGenerationLessonId(event.target.value)} placeholder="Ex. 1" inputMode="numeric" required /></label>
+            <label className="flex flex-col gap-2 text-sm font-semibold">Nombre<select value={generationCount} onChange={(event) => setGenerationCount(Number(event.target.value))} className="h-12 rounded-2xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
+            <Button type="submit" disabled={generationLoading || !generationLessonId.trim()}>{generationLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}Générer</Button>
+          </form>
+          {generationResult && <div className="mt-6 flex flex-col gap-4">{generationResult.exercises.map((exercise, index) => <div key={index} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700"><Badge>Exercice généré {index + 1}</Badge><p className="mt-3 font-bold">{exercise.prompt}</p>{exercise.options && <ul className="mt-2 list-inside list-disc text-sm text-slate-500">{exercise.options.map((option) => <li key={option}>{option}</li>)}</ul>}<p className="mt-3 text-sm"><strong>Réponse :</strong> {exercise.correct_answer}</p><p className="mt-1 text-sm text-slate-500">{exercise.explanation}</p></div>)}</div>}
+        </CardContent>
+      </Card>
+
+      <Card className="mt-5">
+        <CardHeader><CardTitle className="flex items-center gap-2"><BarChart3 className="h-5 w-5 text-blue-500" />Consommation IA</CardTitle><CardDescription>Quotas configurables côté administration et calculés à partir des usages enregistrés.</CardDescription></CardHeader>
+        <CardContent>{usage ? <dl className="grid gap-4 text-sm sm:grid-cols-3"><div><dt className="text-slate-500">Requêtes aujourd’hui</dt><dd className="mt-1 text-xl font-black">{usage.daily_requests_used}/{usage.daily_requests_limit}</dd></div><div><dt className="text-slate-500">Tokens aujourd’hui</dt><dd className="mt-1 text-xl font-black">{usage.daily_tokens_used}/{usage.daily_tokens_limit}</dd></div><div><dt className="text-slate-500">Requêtes / minute</dt><dd className="mt-1 text-xl font-black">{usage.per_minute_requests_used}/{usage.per_minute_requests_limit}</dd></div></dl> : <PageLoader label="Chargement des quotas…" />}</CardContent>
+      </Card>
+      <p className="mt-5 text-xs leading-5 text-slate-400">Les réponses réelles nécessitent une clé <code>MISTRAL_API_KEY</code> configurée côté serveur. Aucune clé n’est exposée dans le frontend.</p>
+    </AppShell>
+  );
+}
