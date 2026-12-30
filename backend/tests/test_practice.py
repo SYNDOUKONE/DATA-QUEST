@@ -137,4 +137,6 @@ def test_certificate_issue_verification_and_pdf(client):
 
     pdf = client.get(f"/api/certificates/{uid}/pdf")
     assert pdf.status_code == 200
-    assert pdf.content.startswith(b"%PDF")
+    assert pdf.content.startswith(b"%PDF-1.4")
+    assert pdf.content.endswith(b"%%EOF\n")
+    assert b"DATA QUEST" in pdf.content

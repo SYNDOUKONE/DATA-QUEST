@@ -1,4 +1,4 @@
-# Base de données — Phases 1 à 7
+# Base de données — Phases 1 à 8
 
 ## Table `users`
 

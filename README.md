@@ -2,7 +2,7 @@
 
 **Learn Data. Build Intelligence. Level Up.**
 
-DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 7** : application Next.js/PWA, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI, freemium, administration RBAC, projets, évaluations, exécution isolée et certificats.
+DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 8** : application Next.js/PWA, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI, freemium, administration RBAC, projets, évaluations, exécution isolée et certificats.
 
 ## Stack
 
@@ -17,6 +17,7 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Mobile/PWA : manifest installable, icônes, service worker, page offline et safe areas.
 - Administration : rôles student/instructor/administrator/super_admin, RBAC, analytics, announcements, reports et audit.
 - Pratique : exécution Python/SQL dans des conteneurs isolés, projets avec review, examens notés et certificats vérifiables en PDF.
+- Production : en-têtes de sécurité, validation de configuration, health/readiness, métriques admin, images non root, CI et audits de dépendances.
 
 ## Écosystème pédagogique
 
@@ -39,7 +40,8 @@ Chaque module dispose d’une leçon d’introduction et d’un quiz fonctionnel
 .
 ├── backend/                 # API, modèles, catalogue, seed, migrations et tests
 ├── frontend/                # Application Next.js, catalogue, leçons et gamification
-├── docs/                    # Architecture, base de données, API et vérifications
+├── docs/                    # Architecture, base de données, API, production et vérifications
+├── .github/workflows/ci.yml # Tests, migrations et audits automatisés
 ├── docker-compose.yml
 ├── .env.example
 └── README.md
@@ -61,7 +63,7 @@ docker compose up --build
 - API : [http://localhost:8000](http://localhost:8000)
 - Documentation interactive : [http://localhost:8000/docs](http://localhost:8000/docs)
 
-Le démarrage de l’API exécute les migrations Alembic et insère idempotamment le catalogue et les badges/défis.
+Le conteneur backend exécute les migrations Alembic avant Uvicorn, puis insère idempotamment le catalogue et les badges/défis. En production, le schéma n’est pas créé avec `create_all`.
 
 ### Développement local
 
@@ -86,6 +88,7 @@ npm run dev
 ```bash
 cd backend
 pytest
+pip-audit -r requirements-dev.txt
 
 cd ../frontend
 npm run typecheck
@@ -94,7 +97,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Les tests couvrent l’authentification, le catalogue complet PART 4, les leçons, les quiz, la progression, les XP idempotents, les niveaux, streaks, badges, défis, fuseaux horaires et classements.
+Les tests couvrent l’authentification, le catalogue complet PART 4, les leçons, les quiz, la progression, les XP idempotents, la gamification, la pratique, les certificats, les en-têtes de sécurité, la readiness et les métriques admin. La CI exécute aussi les migrations et les audits Python/npm.
 
 ## API principale
 
@@ -124,7 +127,10 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | POST | `/api/subscriptions/checkout` | Créer un checkout provider |
 | POST | `/api/subscriptions/cancel` | Annuler au prochain renouvellement |
 | POST | `/api/subscriptions/resume` | Réactiver le renouvellement |
-| GET | `/api/admin/overview` | Métriques administration |
+| GET | `/api/health` | Liveness de l’API |
+| GET | `/api/health/ready` | Readiness PostgreSQL et Redis obligatoire |
+| GET | `/api/admin/overview` | Métriques métier administration |
+| GET | `/api/admin/metrics` | Métriques HTTP réservées aux administrateurs |
 | GET/PATCH | `/api/admin/users` | Gestion des utilisateurs et rôles |
 | GET/POST/PATCH | `/api/admin/schools` | Gestion des écoles |
 | GET | `/api/admin/audit-logs` | Journal d’audit |
@@ -147,8 +153,8 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 - **Phase 5 — Premium** : livrée avec plans freemium, quotas Premium et workflows d’abonnement.
 - **Phase 6 — Admin** : livrée avec RBAC, gestion du contenu, utilisateurs, analytics, announcements, reports et audit.
 - **Phase 7 — Pratique** : livrée avec environnements isolés, projets, examens et certificats.
-- **Phase 8 — Production** : sécurité, performance, déploiement et monitoring.
+- **Phase 8 — Production** : livrée avec sécurité, health/readiness, monitoring, CI, audits, images durcies et guide de déploiement.
 
 ## Sécurité
 
-Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. L’exécution de code étudiant est désactivée par défaut et exige Docker ; les paiements et les appels Mistral restent indisponibles tant que leurs providers ne sont pas configurés.
+Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. En production, un JWT secret long et des CORS explicites sont obligatoires. L’exécution de code étudiant est désactivée par défaut et exige un executor Docker isolé ; les paiements et les appels Mistral restent indisponibles tant que leurs providers ne sont pas configurés. Voir [docs/production.md](docs/production.md).
