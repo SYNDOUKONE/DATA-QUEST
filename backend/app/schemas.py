@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.avatars import AvatarAccessory, AvatarColor, AvatarStyle
+
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -14,6 +16,18 @@ class UserLogin(BaseModel):
     password: str
 
 
+class AvatarRead(BaseModel):
+    style: AvatarStyle = "funny"
+    color: AvatarColor = "violet"
+    accessory: AvatarAccessory = "none"
+
+
+class AvatarUpdate(BaseModel):
+    style: AvatarStyle | None = None
+    color: AvatarColor | None = None
+    accessory: AvatarAccessory | None = None
+
+
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -22,6 +36,7 @@ class UserRead(BaseModel):
     username: str
     is_active: bool
     role: str
+    avatar: AvatarRead = Field(default_factory=AvatarRead)
     created_at: datetime
 
 

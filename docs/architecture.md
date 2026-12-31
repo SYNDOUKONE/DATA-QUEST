@@ -30,7 +30,8 @@ PostgreSQL            Redis
 - `app/middleware.py` : en-têtes de sécurité et identifiant de requête.
 - `app/monitoring.py` : métriques HTTP locales à processus, accessibles via l’administration.
 - `app/database.py` : engine SQLAlchemy et session avec `pool_pre_ping`.
-- `app/models.py` : utilisateurs et graphe pédagogique.
+- `app/models.py` : utilisateurs, avatars et graphe pédagogique.
+- `app/avatars.py` et `app/routers/profile.py` : valeurs d’avatar et personnalisation du compte courant.
 - `app/security.py` : bcrypt et JWT.
 - `app/deps.py` : dépendance d’authentification.
 - `app/catalog_data.py` : définition des 8 écoles et de leurs 113 modules PART 4.
@@ -43,6 +44,7 @@ PostgreSQL            Redis
 - `app/practice/` : abstraction d’exécution et provider Docker isolé.
 - `app/practice_service.py`, `app/certificate_pdf.py` et `app/routers/practice.py` : projets, examens, certificats et PDF.
 - `frontend/next.config.mjs` : en-têtes de sécurité, CSP, compression et configuration de production Next.js.
+- `frontend/components/user-avatar.tsx` et `frontend/app/dashboard/profil/` : avatars SVG originaux et page de personnalisation.
 - `frontend/public/` : manifest PWA, icônes et service worker.
 - `app/routers/` : endpoints auth, health/readiness, learning, gamification, AI, subscriptions, practice et administration.
 - `migrations/` : schéma versionné avec Alembic.

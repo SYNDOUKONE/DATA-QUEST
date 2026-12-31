@@ -139,6 +139,13 @@ Les annonces publiées sont publiques via `GET /announcements`; les apprenants p
 - `POST /certificates/issue` avec `{"learning_path_id": 1}` : émission idempotente après validation des prérequis.
 - `GET /certificates/mine`, `GET /certificates/verify/{uid}` et `GET /certificates/{uid}/pdf` : liste, vérification publique et PDF.
 
+## Profil et avatars
+
+- `GET /auth/me` : retourne le compte courant avec son avatar par défaut ou personnalisé.
+- `PATCH /profile/avatar` : met à jour partiellement le style, la couleur ou l’accessoire du compte authentifié.
+
+Voir [docs/profiles.md](profiles.md) pour les valeurs disponibles.
+
 ## Production et santé — Phase 8
 
 - `GET /health` : liveness de l’API avec sa version.

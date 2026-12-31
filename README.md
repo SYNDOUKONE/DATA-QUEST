@@ -18,6 +18,7 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Administration : rôles student/instructor/administrator/super_admin, RBAC, analytics, announcements, reports et audit.
 - Pratique : exécution Python/SQL dans des conteneurs isolés, projets avec review, examens notés et certificats vérifiables en PDF.
 - Production : en-têtes de sécurité, validation de configuration, health/readiness, métriques admin, images non root, CI et audits de dépendances.
+- Profils : avatar original personnalisable par compte avec styles Drôle, Sérieux et Rigolo, couleurs et accessoires sauvegardés sur le serveur.
 
 ## Écosystème pédagogique
 
@@ -101,7 +102,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Les tests couvrent l’authentification, le catalogue complet PART 4, les leçons, les quiz, la progression, les XP idempotents, la gamification, la pratique, les certificats, les en-têtes de sécurité, la readiness et les métriques admin. La CI exécute aussi les migrations et les audits Python/npm.
+Les tests couvrent l’authentification, les avatars et leur personnalisation, le catalogue complet PART 4, les leçons, les quiz, la progression, les XP idempotents, la gamification, la pratique, les certificats, les en-têtes de sécurité, la readiness et les métriques admin. La CI exécute aussi les migrations et les audits Python/npm.
 
 ## API principale
 
@@ -109,6 +110,8 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | --- | --- | --- |
 | POST | `/api/auth/register` | Créer un compte |
 | POST | `/api/auth/login` | Obtenir un jeton JWT |
+| GET | `/api/auth/me` | Profil utilisateur et avatar |
+| PATCH | `/api/profile/avatar` | Personnaliser son avatar |
 | GET | `/api/learning/schools` | Lister les 8 écoles et parcours |
 | GET | `/api/learning/paths/{slug}` | Lire un parcours et ses modules |
 | GET | `/api/learning/lessons/{id}` | Lire une leçon sans corrections |

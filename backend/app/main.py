@@ -9,7 +9,7 @@ from app.config import settings, validate_production_settings
 from app.database import Base, SessionLocal, engine
 from app.middleware import SecurityHeadersMiddleware
 from app.monitoring import RequestMetricsMiddleware
-from app.routers import admin, ai, auth, community, gamification, health, learning, practice, subscriptions
+from app.routers import admin, ai, auth, community, gamification, health, learning, practice, profile, subscriptions
 from app.seed import seed_database
 
 
@@ -50,6 +50,7 @@ app.include_router(subscriptions.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 app.include_router(community.router, prefix="/api")
 app.include_router(practice.router, prefix="/api")
+app.include_router(profile.router, prefix="/api")
 
 
 @app.get("/", tags=["root"])
