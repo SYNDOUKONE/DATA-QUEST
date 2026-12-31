@@ -9,6 +9,7 @@ import { useAuth } from "@/components/auth-provider";
 import { AppShell } from "@/components/app-shell";
 import { PageError, PageLoader } from "@/components/page-state";
 import { QuestyMascot } from "@/components/questy-mascot";
+import { UserAvatar } from "@/components/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -131,7 +132,21 @@ export default function DashboardPage() {
 
       <section id="questy" className="mt-12 scroll-mt-28"><Link href="/dashboard/questy" className="group block"><Card className="flex flex-col items-start gap-6 bg-blue-50 p-6 transition group-hover:border-blue-500 dark:bg-blue-950 sm:p-8 lg:flex-row lg:items-center"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200"><Sparkles className="h-7 w-7" /></span><div className="flex-1"><div className="flex flex-wrap items-center gap-3"><h2 className="text-2xl font-black tracking-tight">Questy AI</h2><Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200">Phase 4</Badge></div><p className="mt-2 max-w-2xl leading-7 text-slate-600 dark:text-slate-300">Discutez avec votre tuteur, demandez des indices et générez des exercices avec Mistral API.</p></div><ArrowRight className="h-6 w-6 text-blue-500 transition group-hover:translate-x-1" /></Card></Link></section>
 
-      <section id="profil" className="mt-12 scroll-mt-28"><Card><CardHeader><CardTitle>Informations du compte</CardTitle><CardDescription>Vos informations et réglages de gamification sont synchronisés avec le serveur.</CardDescription></CardHeader><CardContent><dl className="grid gap-4 text-sm sm:grid-cols-2"><div><dt className="font-semibold text-slate-500 dark:text-slate-400">Nom d’utilisateur</dt><dd className="mt-1 font-bold">{user.username}</dd></div><div><dt className="font-semibold text-slate-500 dark:text-slate-400">E-mail</dt><dd className="mt-1 break-all font-bold">{user.email}</dd></div></dl></CardContent></Card></section>
+      <section id="profil" className="mt-12 scroll-mt-28">
+        <Link href="/dashboard/profil" className="group block">
+          <Card className="transition group-hover:border-brand-500">
+            <CardContent className="flex items-center gap-4 p-6">
+              <UserAvatar avatar={user.avatar} size={72} />
+              <div className="flex-1">
+                <CardTitle>Mon profil et mon avatar</CardTitle>
+                <CardDescription className="mt-2">{user.username} · {user.email}</CardDescription>
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Choisissez un style Drôle, Sérieux ou Rigolo, une couleur et un accessoire.</p>
+              </div>
+              <ArrowRight className="h-5 w-5 shrink-0 text-brand-600 transition group-hover:translate-x-1" />
+            </CardContent>
+          </Card>
+        </Link>
+      </section>
     </AppShell>
   );
 }

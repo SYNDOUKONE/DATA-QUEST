@@ -11,6 +11,7 @@
 | `is_active` | Boolean | Non nul, vrai par défaut |
 | `created_at` | DateTime timezone | Non nul |
 | `updated_at` | DateTime timezone | Non nul |
+| `avatar` | JSON | Non nul : style, couleur et accessoire de l’avatar |
 
 ## Learning Engine
 
@@ -54,6 +55,10 @@ La migration `0005_subscriptions.py` ajoute `subscription_plans`, `user_subscrip
 ## Administration — Phase 6
 
 La migration `0006_admin.py` ajoute le rôle `users.role`, `audit_logs`, `announcements` et `reports`.
+
+## Profils et avatars
+
+La migration `0008_profile_avatars.py` ajoute `users.avatar` et initialise les comptes existants avec le style Drôle, violet et sans accessoire.
 
 ## Pratique et certificats — Phase 7
 

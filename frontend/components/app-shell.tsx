@@ -19,6 +19,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
+import { UserAvatar } from "@/components/user-avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth-provider";
@@ -34,7 +35,7 @@ const desktopLinks = [
   { href: "/dashboard/projects", label: "Projets", icon: FolderKanban },
   { href: "/dashboard/certificates", label: "Certificats", icon: Award },
   { href: "/dashboard/questy", label: "Questy AI", icon: Sparkles },
-  { href: "/dashboard#profil", label: "Profil", icon: UserRound },
+  { href: "/dashboard/profil", label: "Profil", icon: UserRound },
 ];
 
 const mobileLinks = [
@@ -43,7 +44,7 @@ const mobileLinks = [
   { href: "/dashboard/practice", label: "Pratique", icon: Dumbbell },
   { href: "/dashboard/classement", label: "Classement", icon: Trophy },
   { href: "/dashboard/premium", label: "Premium", icon: Crown },
-  { href: "/dashboard#profil", label: "Profil", icon: UserRound },
+  { href: "/dashboard/profil", label: "Profil", icon: UserRound },
 ];
 
 export function AppShell({ children, user }: { children: ReactNode; user: User }) {
@@ -70,7 +71,8 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
               (label === "Admin" && pathname.startsWith("/dashboard/admin")) ||
               (label === "Pratique" && pathname.startsWith("/dashboard/practice")) ||
               (label === "Projets" && pathname.startsWith("/dashboard/projects")) ||
-              (label === "Certificats" && pathname.startsWith("/dashboard/certificates"));
+              (label === "Certificats" && pathname.startsWith("/dashboard/certificates")) ||
+              (label === "Profil" && pathname.startsWith("/dashboard/profil"));
             return (
               <Link
                 key={label}
@@ -103,6 +105,7 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <UserAvatar avatar={user.avatar} size={36} className="hidden sm:block" />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-bold">{user.username}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>

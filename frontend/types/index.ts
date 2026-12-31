@@ -1,9 +1,20 @@
+export type AvatarStyle = "funny" | "serious" | "silly";
+export type AvatarColor = "violet" | "blue" | "green" | "orange" | "pink";
+export type AvatarAccessory = "none" | "glasses" | "hat" | "headphones";
+
+export type Avatar = {
+  style: AvatarStyle;
+  color: AvatarColor;
+  accessory: AvatarAccessory;
+};
+
 export type User = {
   id: number;
   email: string;
   username: string;
   is_active: boolean;
   role: "student" | "instructor" | "administrator" | "super_admin";
+  avatar?: Avatar;
   created_at: string;
 };
 
