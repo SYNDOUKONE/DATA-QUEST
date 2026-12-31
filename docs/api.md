@@ -131,18 +131,18 @@ Les annonces publiées sont publiques via `GET /announcements`; les apprenants p
 ## Pratique et certificats — Phase 7
 
 - `POST /practice/execute` avec `{"language": "python|sql", "code": "..."}` : exécution isolée, ou `503` si le service est indisponible.
-- `GET /projects`, `GET /projects/{slug}` et `POST /projects/{id}/submit` : catalogue et soumissions de projets.
+- `GET /projects`, `GET /projects/{slug}` et `POST /projects/{id}/submit` : catalogue et soumissions de projets, avec verrouillage tant que les modules requis ne sont pas terminés (`403` pour le détail ou l’envoi).
 - `GET /project-submissions` : soumissions du learner.
 - `PATCH /admin/project-submissions/{id}` avec `{"status": "approved|rejected"}` : review RBAC.
 - `GET /assessments` et `GET /assessments/{id}` : examens sans réponses correctes.
 - `POST /assessments/{id}/attempt` avec `{"answers": {"q1": "..."}}` : notation et corrections après submission.
-- `POST /certificates/issue` avec `{"learning_path_id": 1}` : émission idempotente après validation des prérequis.
+- `POST /certificates/issue` avec `{"learning_path_id": 1}` : émission idempotente après completion de tous les modules, validation des examens et projets requis.
 - `GET /certificates/mine`, `GET /certificates/verify/{uid}` et `GET /certificates/{uid}/pdf` : liste, vérification publique et PDF.
 
 ## Profil et avatars
 
 - `GET /auth/me` : retourne le compte courant avec son avatar par défaut ou personnalisé.
-- `PATCH /profile/avatar` : met à jour partiellement le style, la couleur ou l’accessoire du compte authentifié.
+- `PATCH /profile/avatar` : met à jour partiellement le style, le visage, la couleur ou l’accessoire du compte authentifié.
 
 Voir [docs/profiles.md](profiles.md) pour les valeurs disponibles.
 

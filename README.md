@@ -18,7 +18,7 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Administration : rôles student/instructor/administrator/super_admin, RBAC, analytics, announcements, reports et audit.
 - Pratique : exécution Python/SQL dans des conteneurs isolés, projets avec review, examens notés et certificats vérifiables en PDF.
 - Production : en-têtes de sécurité, validation de configuration, health/readiness, métriques admin, images non root, CI et audits de dépendances.
-- Profils : avatar original personnalisable par compte avec styles Drôle, Sérieux et Rigolo, couleurs et accessoires sauvegardés sur le serveur.
+- Profils : avatar original personnalisable par compte avec styles Drôle, Sérieux et Rigolo, six visages, neuf couleurs et huit accessoires sauvegardés sur le serveur, avec avatar surprise et réinitialisation.
 
 ## Écosystème pédagogique
 

@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.learning_service import module_is_completed
 from app.practice_schemas import (
     AssessmentAttemptResult,
     AssessmentRead,
@@ -18,7 +19,6 @@ from app.models import (
     AssessmentAttempt,
     Certificate,
     Course,
-    Lesson,
     LearningPath,
     Module,
     Project,
@@ -29,13 +29,55 @@ from app.models import (
 )
 
 
-def project_read(project: Project) -> ProjectRead:
+class ProjectLocked(Exception):
+    pass
+
+
+def project_access(db: Session, user: User, project: Project) -> tuple[bool, list[str], list[str]]:
+    module_ids = list(dict.fromkeys(project.module_ids or []))
+    if not module_ids:
+        return True, [], []
+    modules = db.scalars(select(Module).where(Module.id.in_(module_ids))).all()
+    modules_by_id = {module.id: module for module in modules}
+    required_modules = [modules_by_id[module_id].title if module_id in modules_by_id else f"Module #{module_id}" for module_id in module_ids]
+    incomplete_modules = [
+        modules_by_id[module_id].title if module_id in modules_by_id else f"Module #{module_id}"
+        for module_id in module_ids
+        if module_id not in modules_by_id or not module_is_completed(db, user, modules_by_id[module_id])
+    ]
+    return not incomplete_modules, required_modules, incomplete_modules
+
+
+def project_read(db: Session, user: User, project: Project) -> ProjectRead:
+    unlocked, required_modules, incomplete_modules = project_access(db, user, project)
+    if not unlocked:
+        reason = "Terminez les modules requis : " + ", ".join(incomplete_modules)
+        return ProjectRead(
+            id=project.id,
+            slug=project.slug,
+            title=project.title,
+            description=reason,
+            school_name=project.school.name,
+            module_ids=project.module_ids or [],
+            required_modules=required_modules,
+            is_unlocked=False,
+            locked_reason=reason,
+            objectives=[],
+            prerequisites=[],
+            dataset={},
+            instructions="",
+            deliverables=[],
+            rubric={},
+        )
     return ProjectRead(
         id=project.id,
         slug=project.slug,
         title=project.title,
         description=project.description,
         school_name=project.school.name,
+        module_ids=project.module_ids or [],
+        required_modules=required_modules,
+        is_unlocked=True,
         objectives=project.objectives,
         prerequisites=project.prerequisites,
         dataset=project.dataset,
@@ -45,20 +87,27 @@ def project_read(project: Project) -> ProjectRead:
     )
 
 
-def list_projects(db: Session) -> list[ProjectRead]:
+def list_projects(db: Session, user: User) -> list[ProjectRead]:
     projects = db.scalars(select(Project).where(Project.is_published.is_(True)).order_by(Project.id)).all()
-    return [project_read(project) for project in projects]
+    return [project_read(db, user, project) for project in projects]
 
 
-def get_project(db: Session, slug: str) -> ProjectRead | None:
+def get_project(db: Session, user: User, slug: str) -> ProjectRead | None:
     project = db.scalar(select(Project).where(Project.slug == slug, Project.is_published.is_(True)))
-    return project_read(project) if project is not None else None
+    return project_read(db, user, project) if project is not None else None
+
+
+def ensure_project_unlocked(db: Session, user: User, project: Project) -> None:
+    unlocked, _, incomplete_modules = project_access(db, user, project)
+    if not unlocked:
+        raise ProjectLocked("Terminez les modules requis : " + ", ".join(incomplete_modules))
 
 
 def create_submission(db: Session, user: User, project_id: int, content: str) -> ProjectSubmissionRead | None:
     project = db.scalar(select(Project).where(Project.id == project_id, Project.is_published.is_(True)))
     if project is None:
         return None
+    ensure_project_unlocked(db, user, project)
     submission = ProjectSubmission(user_id=user.id, project_id=project.id, content=content)
     db.add(submission)
     db.commit()
@@ -185,22 +234,13 @@ def issue_certificate(db: Session, user: User, learning_path_id: int) -> Certifi
     if existing is not None:
         return certificate_read(existing)
 
-    lessons = db.scalars(
-        select(Lesson.id)
-        .join(Module, Lesson.module_id == Module.id)
+    modules = db.scalars(
+        select(Module)
         .join(Course, Module.course_id == Course.id)
-        .where(Course.learning_path_id == learning_path.id, Lesson.is_published.is_(True))
+        .where(Course.learning_path_id == learning_path.id)
     ).all()
-    completed = set(
-        db.scalars(
-            select(UserProgress.lesson_id).where(
-                UserProgress.user_id == user.id,
-                UserProgress.lesson_id.in_(lessons),
-            )
-        ).all()
-    ) if lessons else set()
-    if not lessons or completed != set(lessons):
-        raise ValueError("Course completion required")
+    if not modules or any(not module_is_completed(db, user, module) for module in modules):
+        raise ValueError("Module completion required")
 
     assessments = db.scalars(select(Assessment).where(Assessment.learning_path_id == learning_path.id)).all()
     for assessment in assessments:

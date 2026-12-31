@@ -1,11 +1,12 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Assessment, LearningPath, Project, School
+from app.models import Assessment, Course, LearningPath, Module, Project, School
 
 PROJECTS = [
     {
         "school": "python-academy",
+        "module_titles": ["Variables", "Lists", "Pandas"],
         "slug": "python-data-cleaning",
         "title": "Python data cleaning pipeline",
         "description": "Nettoyez et structurez un dataset avec Python et Pandas.",
@@ -18,6 +19,7 @@ PROJECTS = [
     },
     {
         "school": "big-data-engineering",
+        "module_titles": ["Apache Spark", "PySpark", "ETL and ELT"],
         "slug": "pyspark-etl-pipeline",
         "title": "PySpark ETL pipeline",
         "description": "Construisez un pipeline ETL distribué avec PySpark.",
@@ -30,6 +32,7 @@ PROJECTS = [
     },
     {
         "school": "generative-ai",
+        "module_titles": ["Embeddings", "Vector databases", "RAG"],
         "slug": "rag-chatbot",
         "title": "RAG chatbot",
         "description": "Créez un chatbot RAG avec des sources documentaires.",
@@ -42,6 +45,7 @@ PROJECTS = [
     },
     {
         "school": "mlops-cloud",
+        "module_titles": ["FastAPI", "Model deployment", "Monitoring"],
         "slug": "deploy-ml-fastapi",
         "title": "Deploy ML model with FastAPI",
         "description": "Déployez un modèle ML derrière une API FastAPI.",
@@ -77,14 +81,32 @@ ASSESSMENTS = [
 ]
 
 
+def find_module_ids(db: Session, school: School, titles: list[str]) -> list[int]:
+    module_ids = []
+    for title in titles:
+        module_id = db.scalar(
+            select(Module.id)
+            .join(Course, Module.course_id == Course.id)
+            .join(LearningPath, Course.learning_path_id == LearningPath.id)
+            .where(LearningPath.school_id == school.id, Module.title == title)
+        )
+        if module_id is not None:
+            module_ids.append(module_id)
+    return module_ids
+
+
 def seed_practice_content(db: Session) -> None:
     for data in PROJECTS:
-        if db.scalar(select(Project).where(Project.slug == data["slug"])) is not None:
-            continue
         school = db.scalar(select(School).where(School.slug == data["school"]))
         if school is None:
             continue
-        db.add(Project(school_id=school.id, **{key: value for key, value in data.items() if key != "school"}))
+        project = db.scalar(select(Project).where(Project.slug == data["slug"]))
+        module_ids = find_module_ids(db, school, data["module_titles"])
+        values = {key: value for key, value in data.items() if key not in {"school", "module_titles"}}
+        if project is None:
+            db.add(Project(school_id=school.id, module_ids=module_ids, **values))
+        elif project.module_ids != module_ids:
+            project.module_ids = module_ids
 
     for data in ASSESSMENTS:
         learning_path = db.scalar(select(LearningPath).where(LearningPath.slug == data["path"]))

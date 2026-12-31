@@ -1,9 +1,11 @@
 export type AvatarStyle = "funny" | "serious" | "silly";
-export type AvatarColor = "violet" | "blue" | "green" | "orange" | "pink";
-export type AvatarAccessory = "none" | "glasses" | "hat" | "headphones";
+export type AvatarFace = "smile" | "neutral" | "wink" | "surprised" | "sleepy" | "cool";
+export type AvatarColor = "violet" | "blue" | "green" | "orange" | "pink" | "red" | "cyan" | "yellow" | "slate";
+export type AvatarAccessory = "none" | "glasses" | "hat" | "headphones" | "crown" | "scarf" | "backpack" | "star";
 
 export type Avatar = {
   style: AvatarStyle;
+  face: AvatarFace;
   color: AvatarColor;
   accessory: AvatarAccessory;
 };
@@ -396,6 +398,10 @@ export type ProjectRead = {
   title: string;
   description: string;
   school_name: string;
+  module_ids: number[];
+  required_modules: string[];
+  is_unlocked: boolean;
+  locked_reason: string | null;
   objectives: string[];
   prerequisites: string[];
   dataset: Record<string, unknown>;

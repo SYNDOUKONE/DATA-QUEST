@@ -53,14 +53,16 @@ async def execute_code(
 
 @router.get("/projects", response_model=list[ProjectRead])
 def list_projects(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return practice_service.list_projects(db)
+    return practice_service.list_projects(db, current_user)
 
 
 @router.get("/projects/{slug}", response_model=ProjectRead)
 def read_project(slug: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    project = practice_service.get_project(db, slug)
+    project = practice_service.get_project(db, current_user, slug)
     if project is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    if not project.is_unlocked:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=project.locked_reason)
     return project
 
 
@@ -71,7 +73,10 @@ def submit_project(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    submission = practice_service.create_submission(db, current_user, project_id, payload.content)
+    try:
+        submission = practice_service.create_submission(db, current_user, project_id, payload.content)
+    except practice_service.ProjectLocked as error:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error))
     if submission is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
     return submission

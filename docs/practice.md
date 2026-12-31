@@ -26,7 +26,9 @@ export CODE_EXECUTION_ENABLED=true
 Quatre projets sont seedés : nettoyage de données Python, pipeline PySpark ETL, chatbot RAG et déploiement d’un modèle ML avec FastAPI.
 
 - `GET /api/projects` et `GET /api/projects/{slug}` listent les projets publiés.
-- `POST /api/projects/{id}/submit` enregistre une soumission `pending`.
+- Chaque projet seedé est lié à des modules via `projects.module_ids`. Tant qu’un module requis n’est pas terminé, sa liste reste masquée (`objectives`, `prerequisites`, `dataset`, `instructions`, `deliverables` et `rubric` sont vidés), son détail retourne `403` et sa soumission est refusée avec `403`.
+- Après completion de tous les modules requis, le projet devient lisible et son envoi est possible. Un projet sans module associé reste accessible pour les contenus personnalisés existants.
+- `POST /api/projects/{id}/submit` enregistre une soumission `pending` uniquement après ce déblocage.
 - `GET /api/project-submissions` retourne les soumissions du learner.
 - `PATCH /api/admin/project-submissions/{id}` permet à un administrator ou super_admin d’approuver ou de refuser une soumission.
 
@@ -44,7 +46,7 @@ Le score est en pourcentage et la réussite dépend du `passing_score` de l’ex
 
 Un certificat est délivré pour un parcours lorsque :
 
-1. toutes ses leçons publiées sont terminées ;
+1. tous ses modules sont terminés, c’est-à-dire que toutes leurs leçons publiées sont terminées ;
 2. tous ses examens liés ont une tentative réussie ;
 3. tous les projets publiés de son école ont une soumission approuvée.
 

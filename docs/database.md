@@ -11,7 +11,7 @@
 | `is_active` | Boolean | Non nul, vrai par défaut |
 | `created_at` | DateTime timezone | Non nul |
 | `updated_at` | DateTime timezone | Non nul |
-| `avatar` | JSON | Non nul : style, couleur et accessoire de l’avatar |
+| `avatar` | JSON | Non nul : style, visage, couleur et accessoire de l’avatar |
 
 ## Learning Engine
 
@@ -58,13 +58,14 @@ La migration `0006_admin.py` ajoute le rôle `users.role`, `audit_logs`, `announ
 
 ## Profils et avatars
 
-La migration `0008_profile_avatars.py` ajoute `users.avatar` et initialise les comptes existants avec le style Drôle, violet et sans accessoire.
+La migration `0008_profile_avatars.py` ajoute `users.avatar` et initialise les comptes existants avec le style Drôle, violet et sans accessoire. La migration `0010_avatar_faces.py` ajoute le visage `smile` aux avatars existants.
 
 ## Pratique et certificats — Phase 7
 
 La migration `0007_practice.py` ajoute `projects`, `project_submissions`, `assessments`, `assessment_attempts` et `certificates`.
 
-- `projects` contient les objectifs, prérequis, dataset, instructions, livrables et rubriques.
+- `projects` contient les objectifs, prérequis, dataset, instructions, livrables, rubriques et `module_ids`, la liste des modules requis pour le débloquer.
+- La migration `0009_project_module_access.py` rattache les projets seedés à leurs modules et rend cette colonne non nulle.
 - `project_submissions` suit le statut `pending`, `approved` ou `rejected` d’une soumission.
 - `assessments.questions` stocke les questions JSON ; les réponses correctes restent exclues des lectures publiques.
 - `assessment_attempts` persiste score et réussite.
