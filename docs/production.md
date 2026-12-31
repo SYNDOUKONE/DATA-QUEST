@@ -3,7 +3,7 @@
 ## Sécurité
 
 - Le backend ajoute `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` et un `X-Request-ID` à chaque réponse HTTP. HSTS est ajouté lorsque la requête arrive en HTTPS.
-- Le frontend ajoute une Content Security Policy, les mêmes protections de cadrage et HSTS dans `frontend/next.config.mjs`. `poweredByHeader` est désactivé et la compression Next.js est activée.
+- Le frontend ajoute une Content Security Policy, les mêmes protections de cadrage et HSTS dans `frontend/next.config.mjs`. `poweredByHeader` est désactivé et la compression Next.js est activée. `unsafe-eval` est réservé au mode développement Next.js et absent du build de production.
 - En production, `JWT_SECRET_KEY` doit faire au moins 32 caractères et ne pas être une valeur de test ou de remplacement. `CORS_ORIGINS` doit contenir des origines explicites, jamais `*`.
 - Les images Docker utilisent un utilisateur non root. Le frontend installe ses dépendances avec `npm ci`; les conteneurs ont `no-new-privileges` et toutes les capabilities retirées dans Compose.
 - Ne jamais monter le socket Docker dans le backend principal. L’exécution de code étudiant doit rester sur un executor isolé dédié, sans secrets, avec réseau désactivé et limites de ressources.
