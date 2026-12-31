@@ -111,6 +111,7 @@ export type ExerciseResult = {
   correct_answer: string;
   xp_awarded: number;
   total_xp: number;
+  lesson_completion?: LessonCompleteResult | null;
 };
 
 export type LessonCompleteResult = {
@@ -206,6 +207,11 @@ export type AIUsageTokens = {
   prompt_tokens: number;
   completion_tokens: number;
   total_tokens: number;
+};
+
+export type AIStatus = {
+  configured: boolean;
+  model: string;
 };
 
 export type AIQuotaInfo = {
@@ -358,6 +364,12 @@ export type AdminReport = {
   reason: string;
   status: "open" | "reviewed" | "closed";
   created_at: string;
+};
+
+export type CodeExecutionStatus = {
+  enabled: boolean;
+  docker_required: boolean;
+  message: string;
 };
 
 export type ExecutionResult = {

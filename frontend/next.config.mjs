@@ -11,10 +11,20 @@ const contentSecurityPolicy = [
   "object-src 'none'",
 ].join("; ");
 
+const apiProxyTarget = (process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8000/api").replace(/\/$/, "");
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${apiProxyTarget}/:path*`,
+      },
+    ];
+  },
   async headers() {
     return [
       {

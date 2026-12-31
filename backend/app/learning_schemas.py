@@ -98,6 +98,14 @@ class ExerciseSubmit(BaseModel):
     answer: str
 
 
+class LessonCompleteResult(BaseModel):
+    lesson_id: int
+    completed: bool
+    xp_awarded: int
+    total_xp: int
+    completed_lessons: int
+
+
 class ExerciseResult(BaseModel):
     exercise_id: int
     is_correct: bool
@@ -105,14 +113,7 @@ class ExerciseResult(BaseModel):
     correct_answer: str
     xp_awarded: int
     total_xp: int
-
-
-class LessonCompleteResult(BaseModel):
-    lesson_id: int
-    completed: bool
-    xp_awarded: int
-    total_xp: int
-    completed_lessons: int
+    lesson_completion: LessonCompleteResult | None = None
 
 
 class ProgressSummary(BaseModel):

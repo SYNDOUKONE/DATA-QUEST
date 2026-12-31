@@ -50,6 +50,15 @@ def test_code_execution_uses_isolated_executor(client, fake_executor):
     assert fake_executor.calls == [("python", "print('hello')")]
 
 
+def test_code_execution_status_explains_configuration(client, monkeypatch):
+    monkeypatch.setattr("app.routers.practice.settings.code_execution_enabled", False)
+    headers = auth_headers(client)
+    response = client.get("/api/practice/status", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["enabled"] is False
+    assert response.json()["docker_required"] is True
+
+
 def test_code_execution_is_unavailable_by_default(client):
     headers = auth_headers(client)
     response = client.post(

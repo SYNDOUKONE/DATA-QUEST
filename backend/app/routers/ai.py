@@ -13,11 +13,17 @@ from app.ai.schemas import (
     TutorResponse,
 )
 from app.ai.service import AITutorService
+from app.config import mistral_key_configured, settings
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import Lesson, User
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+
+
+@router.get("/status")
+def ai_status(current_user: User = Depends(get_current_user)):
+    return {"configured": mistral_key_configured(settings.mistral_api_key), "model": settings.mistral_model}
 
 
 def handle_ai_error(error: AIProviderError) -> None:

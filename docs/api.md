@@ -69,13 +69,13 @@ Retourne le contenu structuré et les exercices publics. `correct_answer` et `ex
 {"answer": "int"}
 ```
 
-La réponse contient `is_correct`, la correction, l’explication, les XP éventuellement attribués et le nouveau total XP. Une bonne réponse ne rapporte des XP qu’une seule fois.
+La réponse contient `is_correct`, la correction, l’explication, les XP éventuellement attribués et le nouveau total XP. Une bonne réponse ne rapporte des XP qu’une seule fois. Quand tous les exercices de la leçon sont réussis, `lesson_completion` contient aussi le résultat de la validation automatique.
 
 ### Completion d’une leçon
 
 `POST /learning/lessons/{id}/complete`
 
-Crée la progression si elle n’existe pas et attribue les XP de leçon une seule fois. Les appels répétés sont idempotents.
+Crée la progression si tous les exercices sont réussis et attribue les XP de leçon une seule fois. Sans validation complète des exercices, l’API retourne `409`. La dernière bonne réponse appelle cette validation automatiquement ; les appels répétés restent idempotents.
 
 ### Progression
 

@@ -3,12 +3,14 @@ import type {
   AssessmentAttemptResult,
   AssessmentRead,
   CertificateRead,
+  CodeExecutionStatus,
   ExecutionResult,
   ProjectRead,
   ProjectSubmissionRead,
 } from "@/types";
 
 export const practiceApi = {
+  status: (token: string) => apiFetch<CodeExecutionStatus>("/practice/status", { token }),
   execute: (token: string, language: "python" | "sql", code: string) =>
     apiFetch<ExecutionResult>("/practice/execute", { method: "POST", body: { language, code }, token }),
   projects: (token: string) => apiFetch<ProjectRead[]>("/projects", { token }),

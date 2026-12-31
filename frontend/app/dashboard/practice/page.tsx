@@ -13,7 +13,7 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { practiceApi } from "@/lib/practice-api";
-import type { AssessmentAttemptResult, AssessmentRead, ExecutionResult } from "@/types";
+import type { AssessmentAttemptResult, AssessmentRead, CodeExecutionStatus, ExecutionResult } from "@/types";
 
 export default function PracticePage() {
   const { user, token, loading: authLoading } = useAuth();
@@ -21,6 +21,7 @@ export default function PracticePage() {
   const [language, setLanguage] = useState<"python" | "sql">("python");
   const [code, setCode] = useState("print('Bonjour DATA QUEST')");
   const [execution, setExecution] = useState<ExecutionResult | null>(null);
+  const [executionStatus, setExecutionStatus] = useState<CodeExecutionStatus | null>(null);
   const [executing, setExecuting] = useState(false);
   const [assessments, setAssessments] = useState<AssessmentRead[]>([]);
   const [answers, setAnswers] = useState<Record<string, Record<string, string>>>({});
@@ -47,6 +48,24 @@ export default function PracticePage() {
       }
     }
     void loadAssessments();
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
+    const authToken = token;
+    let active = true;
+    async function loadExecutionStatus() {
+      try {
+        const status = await practiceApi.status(authToken);
+        if (active) setExecutionStatus(status);
+      } catch {
+        if (active) setExecutionStatus(null);
+      }
+    }
+    void loadExecutionStatus();
     return () => {
       active = false;
     };
@@ -89,6 +108,11 @@ export default function PracticePage() {
       </section>
 
       {error && <div className="mt-6"><PageError message={error} /></div>}
+      {executionStatus && !executionStatus.enabled && (
+        <div className="mt-6 rounded-3xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200" role="status">
+          {executionStatus.message}
+        </div>
+      )}
 
       <Card className="mt-6">
         <CardHeader><CardTitle className="flex items-center gap-2"><Code2 className="h-5 w-5 text-brand-600" />Environnement de code isolé</CardTitle><CardDescription>Python et SQL sont exécutés dans un conteneur sans réseau avec CPU, mémoire et timeout limités.</CardDescription></CardHeader>
@@ -96,7 +120,7 @@ export default function PracticePage() {
           <form onSubmit={runCode} className="flex flex-col gap-4">
             <div className="flex gap-2"><Button type="button" variant={language === "python" ? "primary" : "outline"} size="sm" onClick={() => setLanguage("python")}>Python</Button><Button type="button" variant={language === "sql" ? "primary" : "outline"} size="sm" onClick={() => setLanguage("sql")}>SQL</Button></div>
             <textarea value={code} onChange={(event) => setCode(event.target.value)} rows={10} className="w-full rounded-2xl border border-slate-300 bg-slate-950 p-4 font-mono text-base text-slate-100 outline-none focus:border-brand-500 dark:border-slate-700 sm:text-sm" aria-label="Code à exécuter" required />
-            <Button type="submit" disabled={executing || !code.trim()} className="w-fit">{executing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}Exécuter</Button>
+            <Button type="submit" disabled={executing || !code.trim() || executionStatus?.enabled === false} className="w-fit">{executing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}Exécuter</Button>
           </form>
           {execution && <div className="mt-5 grid gap-3 md:grid-cols-2"><div className="rounded-2xl bg-slate-950 p-4 text-sm text-slate-100"><p className="mb-2 font-bold text-green-400">stdout</p><pre className="whitespace-pre-wrap">{execution.stdout || "—"}</pre></div><div className="rounded-2xl bg-red-950 p-4 text-sm text-red-100"><p className="mb-2 font-bold">stderr · exit {execution.exit_code} · {execution.duration_ms} ms</p><pre className="whitespace-pre-wrap">{execution.stderr || "—"}</pre></div></div>}
         </CardContent>

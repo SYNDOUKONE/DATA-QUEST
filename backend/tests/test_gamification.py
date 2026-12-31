@@ -1,4 +1,4 @@
-from tests.test_learning import auth_headers
+from tests.test_learning import auth_headers, validate_first_lesson
 
 
 def lesson_for_user(client, headers):
@@ -11,12 +11,12 @@ def test_summary_tracks_streak_and_first_badge(client):
     headers = auth_headers(client)
     lesson = lesson_for_user(client, headers)
 
-    client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
+    validate_first_lesson(client, headers, lesson)
     summary = client.get("/api/gamification/summary", headers=headers)
 
     assert summary.status_code == 200
     data = summary.json()
-    assert data["total_xp"] == 10
+    assert data["total_xp"] == 50
     assert data["level"]["name"] == "Beginner"
     assert data["current_streak"] == 1
     assert data["hearts"] == 5
@@ -57,7 +57,7 @@ def test_timezone_validation_and_update(client):
 def test_friends_leaderboard_contains_friend(client):
     headers = auth_headers(client)
     lesson = lesson_for_user(client, headers)
-    client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
+    validate_first_lesson(client, headers, lesson)
 
     client.post(
         "/api/auth/register",

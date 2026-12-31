@@ -29,6 +29,10 @@ from app.models import (
 )
 
 
+class LessonCompletionNotReady(Exception):
+    pass
+
+
 def total_xp(db: Session, user_id: int) -> int:
     return db.scalar(
         select(func.coalesce(func.sum(XPTransaction.amount), 0)).where(XPTransaction.user_id == user_id)
@@ -227,6 +231,22 @@ def get_lesson_detail(db: Session, user: User, lesson_id: int) -> LessonDetail |
     )
 
 
+def lesson_exercises_validated(db: Session, user: User, lesson: Lesson) -> bool:
+    exercise_ids = {exercise.id for exercise in lesson.exercises}
+    if not exercise_ids:
+        return False
+    correct_ids = set(
+        db.scalars(
+            select(ExerciseAttempt.exercise_id).where(
+                ExerciseAttempt.user_id == user.id,
+                ExerciseAttempt.exercise_id.in_(exercise_ids),
+                ExerciseAttempt.is_correct.is_(True),
+            )
+        ).all()
+    )
+    return correct_ids == exercise_ids
+
+
 def submit_exercise(db: Session, user: User, exercise_id: int, answer: str) -> ExerciseResult | None:
     exercise = db.get(Exercise, exercise_id)
     if exercise is None:
@@ -252,6 +272,9 @@ def submit_exercise(db: Session, user: User, exercise_id: int, answer: str) -> E
             f"Exercice réussi : {exercise.prompt[:80]}",
         )
     db.commit()
+    lesson_completion = None
+    if is_correct and lesson_exercises_validated(db, user, exercise.lesson):
+        lesson_completion = complete_lesson(db, user, exercise.lesson_id)
     return ExerciseResult(
         exercise_id=exercise.id,
         is_correct=is_correct,
@@ -259,6 +282,7 @@ def submit_exercise(db: Session, user: User, exercise_id: int, answer: str) -> E
         correct_answer=str(exercise.correct_answer),
         xp_awarded=xp_awarded,
         total_xp=total_xp(db, user.id),
+        lesson_completion=lesson_completion,
     )
 
 
@@ -266,6 +290,8 @@ def complete_lesson(db: Session, user: User, lesson_id: int) -> LessonCompleteRe
     lesson = db.scalar(select(Lesson).where(Lesson.id == lesson_id, Lesson.is_published.is_(True)))
     if lesson is None:
         return None
+    if not lesson_exercises_validated(db, user, lesson):
+        raise LessonCompletionNotReady("All exercises must be correct before completing the lesson")
 
     progress = db.scalar(
         select(UserProgress).where(UserProgress.user_id == user.id, UserProgress.lesson_id == lesson.id)

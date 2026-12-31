@@ -9,9 +9,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { learningApi } from "@/lib/learning-api";
 import { cn } from "@/lib/utils";
-import type { ExercisePublic, ExerciseResult } from "@/types";
+import type { ExercisePublic, ExerciseResult, LessonCompleteResult } from "@/types";
 
-export function ExerciseCard({ exercise, token }: { exercise: ExercisePublic; token: string }) {
+export function ExerciseCard({
+  exercise,
+  token,
+  onLessonCompleted,
+}: {
+  exercise: ExercisePublic;
+  token: string;
+  onLessonCompleted?: (completion: LessonCompleteResult) => void;
+}) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -31,6 +39,9 @@ export function ExerciseCard({ exercise, token }: { exercise: ExercisePublic; to
     try {
       const nextResult = await learningApi.submitExercise(token, exercise.id, answer);
       setResult(nextResult);
+      if (nextResult.lesson_completion) {
+        onLessonCompleted?.(nextResult.lesson_completion);
+      }
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "La correction a échoué.");
     } finally {

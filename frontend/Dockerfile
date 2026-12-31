@@ -7,8 +7,10 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-ARG NEXT_PUBLIC_API_URL=http://localhost:8000/api
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_API_URL=/api
+ARG API_PROXY_TARGET=http://127.0.0.1:8000/api
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    API_PROXY_TARGET=$API_PROXY_TARGET
 RUN npm run build \
     && chown -R node:node /app
 

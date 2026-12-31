@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -10,7 +10,6 @@ import { AppShell } from "@/components/app-shell";
 import { ExerciseCard } from "@/components/exercise-card";
 import { PageError, PageLoader } from "@/components/page-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { learningApi } from "@/lib/learning-api";
 import type { LessonCompleteResult, LessonDetail } from "@/types";
@@ -23,7 +22,6 @@ export default function LessonPage() {
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   const [completion, setCompletion] = useState<LessonCompleteResult | null>(null);
   const [loading, setLoading] = useState(true);
-  const [completing, setCompleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -50,19 +48,10 @@ export default function LessonPage() {
     };
   }, [token, lessonId]);
 
-  async function completeCurrentLesson() {
-    if (!token || !lesson || lesson.completed) return;
-    setCompleting(true);
+  function handleLessonCompleted(result: LessonCompleteResult) {
+    setCompletion(result);
+    setLesson((current) => (current ? { ...current, completed: true } : current));
     setError(null);
-    try {
-      const result = await learningApi.completeLesson(token, lesson.id);
-      setCompletion(result);
-      setLesson({ ...lesson, completed: true });
-    } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Impossible de terminer la leçon.");
-    } finally {
-      setCompleting(false);
-    }
   }
 
   if (authLoading || !user || !token) {
@@ -84,7 +73,7 @@ export default function LessonPage() {
               {lesson.completed && <Badge className="bg-green-400 text-green-950">Terminée</Badge>}
             </div>
             <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{lesson.title}</h1>
-            <p className="mt-3 leading-7 text-brand-100">Lisez la leçon, testez vos connaissances puis marquez-la comme terminée.</p>
+            <p className="mt-3 leading-7 text-brand-100">Lisez la leçon puis réussissez tous les exercices pour la valider automatiquement. En cas d’erreur, corrigez votre réponse et réessayez.</p>
           </section>
 
           <Card className="mt-6">
@@ -122,26 +111,28 @@ export default function LessonPage() {
             </div>
             <div className="mt-5 flex flex-col gap-5">
               {lesson.exercises.map((exercise) => (
-                <ExerciseCard key={exercise.id} exercise={exercise} token={token} />
+                <ExerciseCard key={exercise.id} exercise={exercise} token={token} onLessonCompleted={handleLessonCompleted} />
               ))}
             </div>
           </section>
 
           <Card className="mt-8 border-brand-200 bg-brand-50 dark:border-brand-900 dark:bg-slate-900">
-            <CardContent className="flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-3">
+            <CardContent className="flex items-start gap-3 p-6">
+              {lesson.completed ? (
+                <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-green-600" />
+              ) : (
                 <Sparkles className="mt-1 h-6 w-6 shrink-0 text-brand-600" />
-                <div>
-                  <h2 className="text-lg font-black">{lesson.completed ? "Leçon validée" : "Terminer la leçon"}</h2>
-                  <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                    {completion?.xp_awarded ? `+${completion.xp_awarded} XP ajoutés à votre total.` : "Votre progression sera sauvegardée sur votre compte."}
-                  </p>
-                </div>
+              )}
+              <div>
+                <h2 className="text-lg font-black">{lesson.completed ? "Leçon validée" : "Validation après les exercices"}</h2>
+                <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+                  {completion?.xp_awarded
+                    ? `+${completion.xp_awarded} XP ajoutés à votre total.`
+                    : lesson.completed
+                      ? "Votre progression est sauvegardée sur votre compte."
+                      : "Réussissez tous les exercices pour valider la leçon. Une mauvaise réponse peut être retravaillée."}
+                </p>
               </div>
-              <Button onClick={completeCurrentLesson} disabled={lesson.completed || completing} className="shrink-0">
-                {completing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                {lesson.completed ? "Leçon terminée" : "Marquer comme terminée"}
-              </Button>
             </CardContent>
           </Card>
           {error && <div className="mt-4"><PageError message={error} /></div>}

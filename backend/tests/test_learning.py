@@ -16,6 +16,19 @@ def first_lesson(client, headers):
     return path, client.get(f"/api/learning/lessons/{lesson['id']}", headers=headers).json()
 
 
+def validate_first_lesson(client, headers, lesson):
+    completion = None
+    for exercise, answer in zip(lesson["exercises"], ["int", "Vrai"]):
+        response = client.post(
+            f"/api/learning/exercises/{exercise['id']}/submit",
+            headers=headers,
+            json={"answer": answer},
+        )
+        assert response.status_code == 200
+        completion = response.json()["lesson_completion"]
+    return completion
+
+
 def test_python_path_and_lesson_hide_corrections(client):
     headers = auth_headers(client)
 
@@ -66,22 +79,36 @@ def test_quiz_correction_and_xp_are_idempotent(client):
     assert repeated.json()["total_xp"] == correct.json()["total_xp"]
 
 
-def test_lesson_completion_and_progress_are_idempotent(client):
+def test_lesson_completion_requires_all_exercises_and_is_idempotent(client):
     headers = auth_headers(client)
     _, lesson = first_lesson(client, headers)
 
-    first = client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
-    assert first.status_code == 200
-    assert first.json()["xp_awarded"] == 10
-    assert first.json()["completed_lessons"] == 1
+    manual = client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
+    assert manual.status_code == 409
+
+    first_exercise = lesson["exercises"][0]
+    client.post(
+        f"/api/learning/exercises/{first_exercise['id']}/submit",
+        headers=headers,
+        json={"answer": "str"},
+    )
+    still_locked = client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
+    assert still_locked.status_code == 409
+
+    completion = validate_first_lesson(client, headers, lesson)
+    assert completion["completed"] is True
+    assert completion["xp_awarded"] == 10
+    assert completion["completed_lessons"] == 1
+    assert completion["total_xp"] == 50
 
     repeated = client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
+    assert repeated.status_code == 200
     assert repeated.json()["xp_awarded"] == 0
-    assert repeated.json()["total_xp"] == first.json()["total_xp"]
+    assert repeated.json()["total_xp"] == completion["total_xp"]
 
     progress = client.get("/api/learning/progress", headers=headers)
     assert progress.status_code == 200
-    assert progress.json()["total_xp"] == 10
+    assert progress.json()["total_xp"] == 50
     assert progress.json()["completed_lessons"] == 1
     assert progress.json()["total_lessons"] == 113
     assert progress.json()["completion_rate"] == round(100 / 113, 1)

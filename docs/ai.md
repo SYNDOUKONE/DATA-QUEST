@@ -22,12 +22,13 @@ AI_PER_MINUTE_REQUEST_QUOTA=5
 AI_MAX_TOKENS=800
 ```
 
-Sans `MISTRAL_API_KEY`, les endpoints de génération retournent `503` avec un message explicite. Aucun faux tuteur ou fausse réponse n’est simulé.
+Sans `MISTRAL_API_KEY`, ou avec la valeur placeholder de `.env.example`, les endpoints de génération retournent `503` avec un message explicite. `GET /api/ai/status` indique `configured` sans exposer la clé. Aucun faux tuteur ou fausse réponse n’est simulé.
 
 ## Endpoints
 
 | Méthode | Endpoint | Fonction |
 | --- | --- | --- |
+| GET | `/api/ai/status` | Statut de configuration du provider, sans secret |
 | POST | `/api/ai/tutor` | Tutorat contextuel avec historique de conversation |
 | POST | `/api/ai/hints/{exercise_id}` | Indice pédagogique sans correction directe |
 | POST | `/api/ai/exercises` | Génération d’exercices JSON validés |

@@ -1,7 +1,6 @@
 import { apiFetch } from "@/lib/api";
 import type {
   ExerciseResult,
-  LessonCompleteResult,
   LessonDetail,
   LearningPathDetail,
   ProgressSummary,
@@ -18,7 +17,5 @@ export const learningApi = {
       body: { answer },
       token,
     }),
-  completeLesson: (token: string, id: number) =>
-    apiFetch<LessonCompleteResult>(`/learning/lessons/${id}/complete`, { method: "POST", token }),
   progress: (token: string) => apiFetch<ProgressSummary>("/learning/progress", { token }),
 };
