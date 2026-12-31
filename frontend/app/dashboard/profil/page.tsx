@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Palette, Save, Sparkles } from "lucide-react";
+import { Check, Palette, RotateCcw, Save, Shuffle, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -10,15 +10,24 @@ import { PageError, PageLoader } from "@/components/page-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AVATAR_COLORS, AVATAR_STYLE_LABELS, DEFAULT_AVATAR, UserAvatar } from "@/components/user-avatar";
+import { AVATAR_COLORS, AVATAR_FACE_LABELS, AVATAR_STYLE_LABELS, DEFAULT_AVATAR, UserAvatar } from "@/components/user-avatar";
 import { profileApi } from "@/lib/profile-api";
 import { cn } from "@/lib/utils";
-import type { Avatar, AvatarAccessory, AvatarColor, AvatarStyle, User } from "@/types";
+import type { Avatar, AvatarAccessory, AvatarColor, AvatarFace, AvatarStyle, User } from "@/types";
 
-const styleOptions: { value: AvatarStyle; description: string }[] = [
-  { value: "funny", description: "Un grand sourire espiègle" },
-  { value: "serious", description: "Sérieux et concentré" },
-  { value: "silly", description: "Des yeux et une langue rigolos" },
+const styleOptions: { value: AvatarStyle; face: AvatarFace; description: string }[] = [
+  { value: "funny", face: "smile", description: "Un grand sourire espiègle" },
+  { value: "serious", face: "neutral", description: "Sérieux et concentré" },
+  { value: "silly", face: "surprised", description: "Des yeux et une langue rigolos" },
+];
+
+const faceOptions: { value: AvatarFace; label: string }[] = [
+  { value: "smile", label: AVATAR_FACE_LABELS.smile },
+  { value: "neutral", label: AVATAR_FACE_LABELS.neutral },
+  { value: "wink", label: AVATAR_FACE_LABELS.wink },
+  { value: "surprised", label: AVATAR_FACE_LABELS.surprised },
+  { value: "sleepy", label: AVATAR_FACE_LABELS.sleepy },
+  { value: "cool", label: AVATAR_FACE_LABELS.cool },
 ];
 
 const colorOptions: { value: AvatarColor; label: string }[] = [
@@ -27,6 +36,10 @@ const colorOptions: { value: AvatarColor; label: string }[] = [
   { value: "green", label: "Vert" },
   { value: "orange", label: "Orange" },
   { value: "pink", label: "Rose" },
+  { value: "red", label: "Rouge" },
+  { value: "cyan", label: "Cyan" },
+  { value: "yellow", label: "Jaune" },
+  { value: "slate", label: "Ardoise" },
 ];
 
 const accessoryOptions: { value: AvatarAccessory; label: string }[] = [
@@ -34,10 +47,22 @@ const accessoryOptions: { value: AvatarAccessory; label: string }[] = [
   { value: "glasses", label: "Lunettes" },
   { value: "hat", label: "Chapeau" },
   { value: "headphones", label: "Casque" },
+  { value: "crown", label: "Couronne" },
+  { value: "scarf", label: "Écharpe" },
+  { value: "backpack", label: "Sac à dos" },
+  { value: "star", label: "Étoile" },
 ];
 
+function normalizeAvatar(avatar?: Avatar): Avatar {
+  return { ...DEFAULT_AVATAR, ...avatar };
+}
+
+function randomItem<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
 function ProfileEditor({ user, token, updateUser }: { user: User; token: string; updateUser: (user: User) => void }) {
-  const [draft, setDraft] = useState<Avatar>(user.avatar ?? DEFAULT_AVATAR);
+  const [draft, setDraft] = useState<Avatar>(normalizeAvatar(user.avatar));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -50,13 +75,28 @@ function ProfileEditor({ user, token, updateUser }: { user: User; token: string;
     try {
       const updated = await profileApi.updateAvatar(token, draft);
       updateUser(updated);
-      setDraft(updated.avatar ?? DEFAULT_AVATAR);
+      setDraft(normalizeAvatar(updated.avatar));
       setSaved(true);
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Impossible d’enregistrer votre avatar.");
     } finally {
       setSaving(false);
     }
+  }
+
+  function surpriseAvatar() {
+    setDraft({
+      style: randomItem(styleOptions).value,
+      face: randomItem(faceOptions).value,
+      color: randomItem(colorOptions).value,
+      accessory: randomItem(accessoryOptions).value,
+    });
+    setSaved(false);
+  }
+
+  function resetAvatar() {
+    setDraft({ ...DEFAULT_AVATAR });
+    setSaved(false);
   }
 
   return (
@@ -67,7 +107,7 @@ function ProfileEditor({ user, token, updateUser }: { user: User; token: string;
           <Badge className="bg-white/20 text-white">Votre profil DATA QUEST</Badge>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{user.username}</h1>
           <p className="mt-2 break-all text-brand-100">{user.email}</p>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-brand-100">Choisissez votre style, votre couleur et votre accessoire. Votre avatar sera visible sur chaque page de votre espace.</p>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-brand-100">Choisissez votre style, votre visage, votre couleur et vos accessoires. Votre avatar sera visible sur chaque page de votre espace.</p>
         </div>
       </section>
 
@@ -78,7 +118,7 @@ function ProfileEditor({ user, token, updateUser }: { user: User; token: string;
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Palette className="h-5 w-5 text-brand-600" />Personnalisez votre avatar</CardTitle>
-            <CardDescription>Trois styles, cinq couleurs et quatre accessoires.</CardDescription>
+            <CardDescription>Combinez 3 styles, 6 visages, 9 couleurs et 8 accessoires.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-8">
             <section>
@@ -89,15 +129,36 @@ function ProfileEditor({ user, token, updateUser }: { user: User; token: string;
                     key={option.value}
                     type="button"
                     aria-pressed={draft.style === option.value}
-                    onClick={() => { setDraft((current) => ({ ...current, style: option.value })); setSaved(false); }}
+                    onClick={() => { setDraft((current) => ({ ...current, style: option.value, face: option.face })); setSaved(false); }}
                     className={cn(
                       "rounded-3xl border-2 p-4 text-left transition hover:border-brand-400",
                       draft.style === option.value ? "border-brand-600 bg-brand-50 dark:bg-brand-950" : "border-slate-200 dark:border-slate-700",
                     )}
                   >
-                    <UserAvatar avatar={{ ...draft, style: option.value }} size={72} className="mx-auto" />
+                    <UserAvatar avatar={{ ...draft, style: option.value, face: option.face }} size={72} className="mx-auto" />
                     <span className="mt-3 block font-black">{AVATAR_STYLE_LABELS[option.value]}</span>
                     <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">{option.description}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-sm font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">Visage</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {faceOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={draft.face === option.value}
+                    onClick={() => { setDraft((current) => ({ ...current, face: option.value })); setSaved(false); }}
+                    className={cn(
+                      "flex items-center gap-3 rounded-3xl border-2 p-3 text-left transition hover:border-brand-400",
+                      draft.face === option.value ? "border-brand-600 bg-brand-50 dark:bg-brand-950" : "border-slate-200 dark:border-slate-700",
+                    )}
+                  >
+                    <UserAvatar avatar={{ ...draft, face: option.value }} size={52} />
+                    <span className="text-sm font-bold">{option.label}</span>
                   </button>
                 ))}
               </div>
@@ -142,10 +203,20 @@ function ProfileEditor({ user, token, updateUser }: { user: User; token: string;
               </div>
             </section>
 
-            <Button onClick={saveAvatar} disabled={saving} className="w-fit">
-              <Save className="h-4 w-4" />
-              {saving ? "Enregistrement…" : "Enregistrer mon avatar"}
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" onClick={surpriseAvatar}>
+                <Shuffle className="h-4 w-4" />
+                Avatar surprise
+              </Button>
+              <Button variant="outline" onClick={resetAvatar}>
+                <RotateCcw className="h-4 w-4" />
+                Réinitialiser
+              </Button>
+              <Button onClick={saveAvatar} disabled={saving}>
+                <Save className="h-4 w-4" />
+                {saving ? "Enregistrement…" : "Enregistrer mon avatar"}
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
@@ -158,7 +229,7 @@ function ProfileEditor({ user, token, updateUser }: { user: User; token: string;
             <UserAvatar avatar={draft} size={144} />
             <div>
               <p className="text-lg font-black">{user.username}</p>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{AVATAR_STYLE_LABELS[draft.style]} · {draft.accessory === "none" ? "sans accessoire" : accessoryOptions.find((option) => option.value === draft.accessory)?.label}</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{AVATAR_STYLE_LABELS[draft.style]} · {AVATAR_FACE_LABELS[draft.face]} · {draft.accessory === "none" ? "sans accessoire" : accessoryOptions.find((option) => option.value === draft.accessory)?.label}</p>
             </div>
             <Badge>{user.role}</Badge>
           </CardContent>

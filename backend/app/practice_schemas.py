@@ -22,6 +22,10 @@ class ProjectRead(BaseModel):
     title: str
     description: str
     school_name: str
+    module_ids: list[int] = Field(default_factory=list)
+    required_modules: list[str] = Field(default_factory=list)
+    is_unlocked: bool = True
+    locked_reason: str | None = None
     objectives: list[str]
     prerequisites: list[str]
     dataset: dict

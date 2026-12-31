@@ -43,6 +43,25 @@ def completed_lesson_ids(db: Session, user_id: int) -> set[int]:
     return set(db.scalars(select(UserProgress.lesson_id).where(UserProgress.user_id == user_id)).all())
 
 
+def module_is_completed(db: Session, user: User, module: Module) -> bool:
+    lesson_ids = set(
+        db.scalars(
+            select(Lesson.id).where(Lesson.module_id == module.id, Lesson.is_published.is_(True))
+        ).all()
+    )
+    if not lesson_ids:
+        return False
+    completed = set(
+        db.scalars(
+            select(UserProgress.lesson_id).where(
+                UserProgress.user_id == user.id,
+                UserProgress.lesson_id.in_(lesson_ids),
+            )
+        ).all()
+    )
+    return completed == lesson_ids
+
+
 def award_xp(
     db: Session,
     user: User,

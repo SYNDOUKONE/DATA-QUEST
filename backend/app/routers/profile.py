@@ -19,7 +19,7 @@ def update_avatar(
     changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     if not changes:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No avatar changes provided")
-    current_user.avatar = {**(current_user.avatar or default_avatar()), **changes}
+    current_user.avatar = {**default_avatar(), **(current_user.avatar or {}), **changes}
     db.commit()
     db.refresh(current_user)
     return current_user

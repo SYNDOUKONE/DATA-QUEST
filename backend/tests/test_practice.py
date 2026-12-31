@@ -21,6 +21,21 @@ from tests.test_admin import set_role
 from tests.test_learning import auth_headers
 
 
+def complete_project_modules(project_id: int) -> None:
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == "python@example.com"))
+        project = db.get(Project, project_id)
+        for module_id in project.module_ids:
+            lessons = db.scalars(select(Lesson).where(Lesson.module_id == module_id)).all()
+            for lesson in lessons:
+                existing = db.scalar(
+                    select(UserProgress).where(UserProgress.user_id == user.id, UserProgress.lesson_id == lesson.id)
+                )
+                if existing is None:
+                    db.add(UserProgress(user_id=user.id, lesson_id=lesson.id, score=100))
+        db.commit()
+
+
 class FakeExecutor:
     def __init__(self):
         self.calls = []
@@ -69,11 +84,30 @@ def test_code_execution_is_unavailable_by_default(client):
     assert response.status_code == 503
 
 
+def test_projects_are_locked_until_related_modules_are_completed(client):
+    headers = auth_headers(client)
+    projects = client.get("/api/projects", headers=headers).json()
+    locked = next(project for project in projects if not project["is_unlocked"])
+
+    assert locked["instructions"] == ""
+    assert locked["objectives"] == []
+    assert locked["required_modules"]
+    detail = client.get(f"/api/projects/{locked['slug']}", headers=headers)
+    assert detail.status_code == 403
+    submission = client.post(
+        f"/api/projects/{locked['id']}/submit",
+        headers=headers,
+        json={"content": "Tentative avant débloquage"},
+    )
+    assert submission.status_code == 403
+
+
 def test_project_submission_and_admin_review(client):
     headers = auth_headers(client)
     projects = client.get("/api/projects", headers=headers).json()
     assert len(projects) >= 4
     project = projects[0]
+    complete_project_modules(project["id"])
 
     submission = client.post(
         f"/api/projects/{project['id']}/submit",
@@ -114,6 +148,14 @@ def test_assessment_hides_answers_and_grades(client):
     assert result.json()["score"] == 100
     assert result.json()["passed"] is True
     assert result.json()["corrections"][0]["correct_answer"] == "int"
+
+
+def test_certificate_requires_module_completion(client):
+    headers = auth_headers(client)
+    path = client.get("/api/learning/paths/python-fondamentaux", headers=headers).json()
+    response = client.post("/api/certificates/issue", headers=headers, json={"learning_path_id": path["id"]})
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Module completion required"
 
 
 def test_certificate_issue_verification_and_pdf(client):

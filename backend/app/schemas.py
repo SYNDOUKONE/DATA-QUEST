@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.avatars import AvatarAccessory, AvatarColor, AvatarStyle
+from app.avatars import AvatarAccessory, AvatarColor, AvatarFace, AvatarStyle
 
 
 class UserCreate(BaseModel):
@@ -18,12 +18,14 @@ class UserLogin(BaseModel):
 
 class AvatarRead(BaseModel):
     style: AvatarStyle = "funny"
+    face: AvatarFace = "smile"
     color: AvatarColor = "violet"
     accessory: AvatarAccessory = "none"
 
 
 class AvatarUpdate(BaseModel):
     style: AvatarStyle | None = None
+    face: AvatarFace | None = None
     color: AvatarColor | None = None
     accessory: AvatarAccessory | None = None
 
