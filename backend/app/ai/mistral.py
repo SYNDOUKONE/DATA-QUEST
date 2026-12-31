@@ -1,6 +1,7 @@
 import httpx
 
 from app.ai.provider import AIProvider, AIProviderError, AIProviderUnavailable, AIResponse
+from app.config import mistral_key_configured
 
 
 class MistralProvider(AIProvider):
@@ -17,7 +18,7 @@ class MistralProvider(AIProvider):
         max_tokens: int,
         json_mode: bool = False,
     ) -> AIResponse:
-        if not self.api_key:
+        if not mistral_key_configured(self.api_key):
             raise AIProviderUnavailable("Mistral API key is not configured")
 
         payload: dict = {

@@ -1,4 +1,23 @@
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api").replace(/\/$/, "");
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+function shouldUseApiProxy(value: string | undefined) {
+  if (!value || value.startsWith("/")) return true;
+  try {
+    return ["localhost", "127.0.0.1"].includes(new URL(value).hostname);
+  } catch {
+    return false;
+  }
+}
+
+const API_URL = shouldUseApiProxy(configuredApiUrl) ? "/api" : (configuredApiUrl ?? "/api").replace(/\/$/, "");
+
+const ERROR_DETAILS: Record<string, string> = {
+  "Code execution service is unavailable": "L’exécution de code est indisponible. Configurez un executor Docker isolé et activez CODE_EXECUTION_ENABLED=true.",
+  "Code execution service is not configured": "L’exécution de code n’est pas configurée. Activez un executor Docker isolé côté serveur.",
+  "AI provider is not configured or unavailable": "QUESTY AI est indisponible. Vérifiez MISTRAL_API_KEY côté serveur et la connexion au provider Mistral.",
+  "AI provider returned an invalid response": "QUESTY AI a retourné une réponse invalide. Réessayez plus tard.",
+  "AI usage quota exceeded": "Le quota d’utilisation IA est atteint. Réessayez plus tard.",
+};
 
 type ApiOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -6,22 +25,39 @@ type ApiOptions = {
   token?: string;
 };
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (options.token) {
     headers.Authorization = `Bearer ${options.token}`;
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    method: options.method ?? "GET",
-    headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: options.method ?? "GET",
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(
+      "Impossible de contacter l’API DATA QUEST. Vérifiez que le backend est démarré et la configuration NEXT_PUBLIC_API_URL / API_PROXY_TARGET.",
+      0,
+    );
+  }
+
   const data = (await response.json().catch(() => null)) as (T & { detail?: string }) | null;
 
   if (!response.ok) {
-    throw new Error(data?.detail ?? "La requête a échoué. Vérifiez votre connexion.");
+    const detail = data?.detail;
+    throw new ApiError(detail ? ERROR_DETAILS[detail] ?? detail : "La requête a échoué. Vérifiez votre connexion.", response.status);
   }
   return data as T;
 }

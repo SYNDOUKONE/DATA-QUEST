@@ -63,7 +63,10 @@ def complete_lesson(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    result = learning_service.complete_lesson(db, current_user, lesson_id)
+    try:
+        result = learning_service.complete_lesson(db, current_user, lesson_id)
+    except learning_service.LessonCompletionNotReady as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
     gamification_service.record_activity(db, current_user)

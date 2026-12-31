@@ -65,6 +65,8 @@ docker compose up --build
 
 Le conteneur backend exécute les migrations Alembic avant Uvicorn, puis insère idempotamment le catalogue et les badges/défis. En production, le schéma n’est pas créé avec `create_all`.
 
+Par défaut, le frontend utilise `/api` et Next.js relaie les requêtes vers `API_PROXY_TARGET` (localement `http://127.0.0.1:8000/api`, dans Compose `http://backend:8000/api`). Cette configuration same-origin évite les erreurs CORS et les appels vers le mauvais hôte. Les ports Compose sont liés à `127.0.0.1` par défaut.
+
 ### Développement local
 
 ```bash
@@ -74,13 +76,15 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 export JWT_SECRET_KEY="une-cle-locale-longue-et-aleatoire"
 export DATABASE_URL="sqlite:///./dataquest.db"
-uvicorn app.main:app --reload --port 8000
+export CORS_ORIGINS="http://127.0.0.1:3000"
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ```bash
 cd frontend
-npm install
-npm run dev
+npm ci
+NEXT_PUBLIC_API_URL=/api API_PROXY_TARGET=http://127.0.0.1:8000/api \
+  npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
 ## Tests et vérifications
@@ -118,6 +122,7 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | POST | `/api/gamification/friends/{username}` | Ajouter un ami |
 | PATCH | `/api/gamification/timezone` | Changer le fuseau des streaks |
 | PATCH | `/api/gamification/privacy` | Contrôler la visibilité au classement |
+| GET | `/api/ai/status` | Vérifier si le provider IA est configuré, sans exposer la clé |
 | POST | `/api/ai/tutor` | Discuter avec QUESTY AI |
 | POST | `/api/ai/hints/{id}` | Obtenir un indice sans réponse directe |
 | POST | `/api/ai/exercises` | Générer des exercices JSON validés |
@@ -135,6 +140,7 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 | GET/POST/PATCH | `/api/admin/schools` | Gestion des écoles |
 | GET | `/api/admin/audit-logs` | Journal d’audit |
 | GET | `/api/announcements` | Annonces publiques publiées |
+| GET | `/api/practice/status` | Vérifier la configuration de l’exécution isolée |
 | POST | `/api/practice/execute` | Exécuter Python/SQL dans un conteneur isolé |
 | GET | `/api/projects`, `/api/projects/{slug}` | Lister les projets ou en lire le détail |
 | POST | `/api/projects/{id}/submit` | Soumettre un projet pour review |
@@ -154,6 +160,10 @@ Les tests couvrent l’authentification, le catalogue complet PART 4, les leçon
 - **Phase 6 — Admin** : livrée avec RBAC, gestion du contenu, utilisateurs, analytics, announcements, reports et audit.
 - **Phase 7 — Pratique** : livrée avec environnements isolés, projets, examens et certificats.
 - **Phase 8 — Production** : livrée avec sécurité, health/readiness, monitoring, CI, audits, images durcies et guide de déploiement.
+
+## Accès administrateur
+
+Pour créer ou réinitialiser un super-administrateur sans partager de credentials, consultez [docs/admin-access.md](docs/admin-access.md).
 
 ## Sécurité
 

@@ -54,4 +54,8 @@ def validate_production_settings() -> None:
         raise RuntimeError("Production CORS_ORIGINS must contain explicit origins")
 
 
+def mistral_key_configured(api_key: str | None) -> bool:
+    return bool(api_key and api_key != "replace-with-your-server-side-key")
+
+
 settings = Settings()

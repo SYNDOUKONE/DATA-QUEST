@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 import type { LoginResponse, RegisterCredentials, User, UserCredentials } from "@/types";
 
 const TOKEN_KEY = "dataquest_token";
@@ -47,8 +47,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setToken(storedToken);
         setUser(currentUser);
-      } catch {
-        if (active) logout();
+      } catch (error) {
+        if (active && error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          logout();
+        }
       } finally {
         if (active) setLoading(false);
       }

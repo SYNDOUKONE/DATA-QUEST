@@ -14,7 +14,7 @@ Le provider `DockerCodeExecutor` lance un conteneur éphémère avec :
 
 Le SQL est exécuté dans SQLite en mémoire dans ce conteneur isolé ; il ne se connecte pas à la base PostgreSQL de la plateforme.
 
-L’exécution est désactivée par défaut avec `CODE_EXECUTION_ENABLED=false`. Sans Docker disponible, l’API retourne `503` au lieu de simuler une exécution.
+L’exécution est désactivée par défaut avec `CODE_EXECUTION_ENABLED=false`. Sans Docker disponible, l’API retourne `503` au lieu de simuler une exécution. `GET /api/practice/status` permet au frontend d’afficher cette configuration sans bloquer les évaluations.
 
 ```bash
 export CODE_EXECUTION_ENABLED=true

@@ -14,7 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { aiApi } from "@/lib/ai-api";
 import type { ExerciseGenerationResponse, HintResponse, TutorResponse } from "@/types";
-import type { AIQuotaInfo } from "@/types";
+import type { AIQuotaInfo, AIStatus } from "@/types";
 
 function optionalId(value: string) {
   if (!value.trim()) return undefined;
@@ -37,6 +37,7 @@ export default function QuestyPage() {
   const [generationResult, setGenerationResult] = useState<ExerciseGenerationResponse | null>(null);
   const [generationLoading, setGenerationLoading] = useState(false);
   const [usage, setUsage] = useState<AIQuotaInfo | null>(null);
+  const [aiStatus, setAiStatus] = useState<AIStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,8 +50,11 @@ export default function QuestyPage() {
     let active = true;
     async function loadUsage() {
       try {
-        const data = await aiApi.usage(authToken);
-        if (active) setUsage(data);
+        const [data, status] = await Promise.all([aiApi.usage(authToken), aiApi.status(authToken)]);
+        if (active) {
+          setUsage(data);
+          setAiStatus(status);
+        }
       } catch (caughtError) {
         if (active) setError(caughtError instanceof Error ? caughtError.message : "Impossible de charger les quotas IA.");
       }
@@ -129,6 +133,11 @@ export default function QuestyPage() {
       </section>
 
       {error && <div className="mt-6"><PageError message={error} /></div>}
+      {aiStatus && !aiStatus.configured && (
+        <div className="mt-6 rounded-3xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200" role="status">
+          QUESTY AI n’est pas configuré. Ajoutez <code>MISTRAL_API_KEY</code> côté serveur, puis redémarrez le backend. Aucune clé n’est nécessaire dans le frontend.
+        </div>
+      )}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card>
@@ -137,7 +146,7 @@ export default function QuestyPage() {
             <form onSubmit={submitTutor} className="flex flex-col gap-4">
               <label className="flex flex-col gap-2 text-sm font-semibold">Votre question<textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Pourquoi une liste commence-t-elle à l’index 0 ?" required rows={4} className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-base outline-none sm:text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-950" /></label>
               <label className="flex flex-col gap-2 text-sm font-semibold">ID de leçon (optionnel)<Input value={lessonId} onChange={(event) => setLessonId(event.target.value)} placeholder="Ex. 1" inputMode="numeric" /></label>
-              <Button type="submit" disabled={tutorLoading || !question.trim()}>{tutorLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}Demander à QUESTY</Button>
+              <Button type="submit" disabled={tutorLoading || !question.trim() || aiStatus?.configured === false}>{tutorLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}Demander à QUESTY</Button>
             </form>
             {tutorResult && <div className="mt-5 rounded-2xl bg-brand-50 p-4 text-sm leading-6 dark:bg-slate-800"><p className="font-bold text-brand-700 dark:text-brand-100">Réponse de QUESTY</p><p className="mt-2 whitespace-pre-wrap">{tutorResult.answer}</p><p className="mt-3 text-xs text-slate-500">Conversation #{tutorResult.conversation_id} · {tutorResult.usage.total_tokens} tokens</p></div>}
           </CardContent>
@@ -148,7 +157,7 @@ export default function QuestyPage() {
           <CardContent>
             <form onSubmit={submitHint} className="flex flex-col gap-4">
               <label className="flex flex-col gap-2 text-sm font-semibold">ID de l’exercice<Input value={hintExerciseId} onChange={(event) => setHintExerciseId(event.target.value)} placeholder="Ex. 1" inputMode="numeric" required /></label>
-              <Button type="submit" variant="secondary" disabled={hintLoading || !hintExerciseId.trim()}>{hintLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lightbulb className="h-4 w-4" />}Obtenir un indice</Button>
+              <Button type="submit" variant="secondary" disabled={hintLoading || !hintExerciseId.trim() || aiStatus?.configured === false}>{hintLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lightbulb className="h-4 w-4" />}Obtenir un indice</Button>
             </form>
             {hintResult && <div className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:bg-amber-950 dark:text-amber-100"><p className="font-bold">Indice de QUESTY</p><p className="mt-2">{hintResult.hint}</p></div>}
           </CardContent>
@@ -161,7 +170,7 @@ export default function QuestyPage() {
           <form onSubmit={submitGeneration} className="grid gap-4 sm:grid-cols-[1fr_160px_auto] sm:items-end">
             <label className="flex flex-col gap-2 text-sm font-semibold">ID de leçon<Input value={generationLessonId} onChange={(event) => setGenerationLessonId(event.target.value)} placeholder="Ex. 1" inputMode="numeric" required /></label>
             <label className="flex flex-col gap-2 text-sm font-semibold">Nombre<select value={generationCount} onChange={(event) => setGenerationCount(Number(event.target.value))} className="h-12 rounded-2xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
-            <Button type="submit" disabled={generationLoading || !generationLessonId.trim()}>{generationLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}Générer</Button>
+            <Button type="submit" disabled={generationLoading || !generationLessonId.trim() || aiStatus?.configured === false}>{generationLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}Générer</Button>
           </form>
           {generationResult && <div className="mt-6 flex flex-col gap-4">{generationResult.exercises.map((exercise, index) => <div key={index} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700"><Badge>Exercice généré {index + 1}</Badge><p className="mt-3 font-bold">{exercise.prompt}</p>{exercise.options && <ul className="mt-2 list-inside list-disc text-sm text-slate-500">{exercise.options.map((option) => <li key={option}>{option}</li>)}</ul>}<p className="mt-3 text-sm"><strong>Réponse :</strong> {exercise.correct_answer}</p><p className="mt-1 text-sm text-slate-500">{exercise.explanation}</p></div>)}</div>}
         </CardContent>

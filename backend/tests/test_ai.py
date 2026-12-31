@@ -131,7 +131,17 @@ def test_ai_quota_is_enforced(client, fake_provider):
     assert response.status_code == 429
 
 
+def test_ai_status_does_not_expose_credentials(client, monkeypatch):
+    monkeypatch.setattr(settings, "mistral_api_key", None)
+    headers = auth_headers(client)
+    response = client.get("/api/ai/status", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["configured"] is False
+    assert "api_key" not in response.json()
+
+
 def test_mistral_provider_requires_server_side_key():
-    provider = MistralProvider(api_key=None, base_url="https://api.mistral.ai/v1", default_model="test")
-    with pytest.raises(AIProviderUnavailable):
-        asyncio.run(provider.chat([{"role": "user", "content": "Bonjour"}], model="test", max_tokens=10))
+    for api_key in (None, "replace-with-your-server-side-key"):
+        provider = MistralProvider(api_key=api_key, base_url="https://api.mistral.ai/v1", default_model="test")
+        with pytest.raises(AIProviderUnavailable):
+            asyncio.run(provider.chat([{"role": "user", "content": "Bonjour"}], model="test", max_tokens=10))

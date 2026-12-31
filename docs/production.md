@@ -35,7 +35,7 @@ docker compose exec backend alembic upgrade head
 
 Compose configure `REDIS_REQUIRED=true`, les health checks PostgreSQL, Redis, backend et frontend, ainsi que les dépendances `service_healthy`. Les ports PostgreSQL et Redis ne sont pas publiés sur l’hôte.
 
-Derrière un reverse proxy HTTPS, configurer `NEXT_PUBLIC_API_URL`, `CORS_ORIGINS` et `CERTIFICATE_BASE_URL` avec les URLs publiques. Ne pas exposer directement PostgreSQL ou Redis.
+Par défaut, le frontend appelle `/api` et Next.js relaie vers `API_PROXY_TARGET`. Derrière un reverse proxy HTTPS, configurer `API_PROXY_TARGET`, `CORS_ORIGINS` et `CERTIFICATE_BASE_URL` avec les URLs appropriées ; si le frontend appelle une API externe, définir aussi `NEXT_PUBLIC_API_URL` avec son URL publique. Ne pas exposer directement PostgreSQL ou Redis.
 
 ## CI et audits
 

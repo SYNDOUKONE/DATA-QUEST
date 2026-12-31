@@ -1,12 +1,14 @@
 import { apiFetch } from "@/lib/api";
 import type {
   AIQuotaInfo,
+  AIStatus,
   ExerciseGenerationResponse,
   HintResponse,
   TutorResponse,
 } from "@/types";
 
 export const aiApi = {
+  status: (token: string) => apiFetch<AIStatus>("/ai/status", { token }),
   tutor: (token: string, question: string, lessonId?: number) =>
     apiFetch<TutorResponse>("/ai/tutor", {
       method: "POST",

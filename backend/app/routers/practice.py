@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app import practice_service
 from app.certificate_pdf import generate_certificate_pdf
+from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import User
@@ -22,6 +23,16 @@ from app.practice_schemas import (
 )
 
 router = APIRouter(tags=["practice"])
+
+
+@router.get("/practice/status")
+def code_execution_status(current_user: User = Depends(get_current_user)):
+    enabled = settings.code_execution_enabled
+    return {
+        "enabled": enabled,
+        "docker_required": True,
+        "message": "Executor Docker configuré" if enabled else "Exécution désactivée : configurez un executor Docker isolé puis activez CODE_EXECUTION_ENABLED=true",
+    }
 
 
 @router.post("/practice/execute", response_model=ExecutionResult)
