@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 import { Logo } from "@/components/logo";
 import { QuestyMascot } from "@/components/questy-mascot";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -16,7 +17,7 @@ import { Input } from "@/components/ui/input";
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const isLogin = mode === "login";
   const router = useRouter();
-  const { login, register } = useAuth();
+  const { login, loginWithGoogle, register } = useAuth();
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -121,6 +122,20 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 {submitting ? "Connexion en cours…" : isLogin ? "Se connecter" : "Créer mon compte"}
               </Button>
             </form>
+            <GoogleAuthButton
+              disabled={submitting}
+              onCredential={async (credential) => {
+                setError(null);
+                setSubmitting(true);
+                try {
+                  await loginWithGoogle(credential);
+                  router.push("/dashboard");
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+              onError={(message) => setError(message)}
+            />
           </Card>
           <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
             {isLogin ? "Pas encore de compte ?" : "Déjà inscrit ?"}{" "}

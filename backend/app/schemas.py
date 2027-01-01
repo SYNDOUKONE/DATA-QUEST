@@ -23,6 +23,10 @@ class UserLogin(BaseModel):
     password: str
 
 
+class GoogleAuthRequest(BaseModel):
+    credential: str = Field(min_length=20)
+
+
 class AvatarRead(BaseModel):
     style: AvatarStyle = "funny"
     face: AvatarFace = "smile"

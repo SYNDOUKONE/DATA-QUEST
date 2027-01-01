@@ -12,6 +12,7 @@ type AuthContextValue = {
   token: string | null;
   loading: boolean;
   login: (credentials: UserCredentials) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   register: (credentials: RegisterCredentials) => Promise<void>;
   logout: () => void;
   updateUser: (user: User) => void;
@@ -73,6 +74,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(response.user);
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    const response = await apiFetch<LoginResponse>("/auth/google", {
+      method: "POST",
+      body: { credential },
+    });
+    window.localStorage.setItem(TOKEN_KEY, response.access_token);
+    setToken(response.access_token);
+    setUser(response.user);
+  }, []);
+
   const register = useCallback(
     async (credentials: RegisterCredentials) => {
       await apiFetch<User>("/auth/register", { method: "POST", body: credentials });
@@ -84,8 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateUser = useCallback((nextUser: User) => setUser(nextUser), []);
 
   const value = useMemo(
-    () => ({ user, token, loading, login, register, logout, updateUser }),
-    [user, token, loading, login, register, logout, updateUser],
+    () => ({ user, token, loading, login, loginWithGoogle, register, logout, updateUser }),
+    [user, token, loading, login, loginWithGoogle, register, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

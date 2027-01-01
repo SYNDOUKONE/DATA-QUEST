@@ -57,6 +57,8 @@ services:
       # Compte promu super_admin après inscription (redémarrer le backend une fois inscrit)
       - key: BOOTSTRAP_SUPER_ADMIN_EMAIL
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       # Sur Render, Python/SQL s'exécutent dans le navigateur via WebAssembly (Pyodide)
       - key: CODE_EXECUTION_ENABLED
         value: "false"
@@ -88,3 +90,5 @@ services:
         value: https://dataquest-backend.onrender.com/api
       - key: API_PROXY_TARGET
         value: https://dataquest-backend.onrender.com/api
+      - key: NEXT_PUBLIC_GOOGLE_CLIENT_ID
+        sync: false

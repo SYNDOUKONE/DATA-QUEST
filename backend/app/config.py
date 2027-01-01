@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     payment_api_key: str | None = None
     payment_provider_name: str = "custom"
     bootstrap_super_admin_email: str | None = None
+    google_client_id: str | None = None
     code_execution_enabled: bool = False
     code_execution_provider: str = "docker"
     code_execution_api_url: str = "https://emkc.org/api/v2/piston"
