@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { AppShell } from "@/components/app-shell";
 import { ChallengeCard } from "@/components/challenge-card";
+import { UserAvatar } from "@/components/user-avatar";
 import { PageError, PageLoader } from "@/components/page-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { gamificationApi } from "@/lib/gamification-api";
 import { cn } from "@/lib/utils";
-import type { ChallengeRead, GamificationSummary, LeaderboardResponse } from "@/types";
+import type { ChallengeRead, FriendRead, GamificationSummary, LeaderboardResponse } from "@/types";
 
 const periods = [
   { slug: "global", label: "Global" },
@@ -31,6 +32,7 @@ export default function LeaderboardPage() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardResponse | null>(null);
   const [summary, setSummary] = useState<GamificationSummary | null>(null);
   const [challenges, setChallenges] = useState<ChallengeRead[]>([]);
+  const [friends, setFriends] = useState<FriendRead[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [friendUsername, setFriendUsername] = useState("");
   const [friendMessage, setFriendMessage] = useState<string | null>(null);
@@ -48,13 +50,15 @@ export default function LeaderboardPage() {
     let active = true;
     async function loadGamification() {
       try {
-        const [summaryData, challengeData] = await Promise.all([
+        const [summaryData, challengeData, friendData] = await Promise.all([
           gamificationApi.summary(authToken),
           gamificationApi.challenges(authToken),
+          gamificationApi.friends(authToken),
         ]);
         if (active) {
           setSummary(summaryData);
           setChallenges(challengeData);
+          setFriends(friendData);
           setTimezone(summaryData.timezone);
           setIsListed(summaryData.is_listed);
         }
@@ -86,17 +90,46 @@ export default function LeaderboardPage() {
     };
   }, [token, period]);
 
-  async function addFriend(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!token || !friendUsername.trim()) return;
+  async function sendFriendRequest(username: string) {
+    if (!token || !username.trim()) return;
     setSaving(true);
     setFriendMessage(null);
     try {
-      const friend = await gamificationApi.addFriend(token, friendUsername.trim());
-      setFriendMessage(`${friend.username} a été ajouté à vos amis.`);
+      const friend = await gamificationApi.addFriend(token, username.trim());
+      setFriendMessage(
+        friend.direction === "incoming"
+          ? `${friend.username} vous a envoyé une demande. Acceptez-la pour le rendre ami.`
+          : friend.status === "accepted"
+            ? `${friend.username} est déjà dans vos amis.`
+            : `Demande envoyée à ${friend.username}. Il devra l’accepter.`,
+      );
       setFriendUsername("");
+      setFriends(await gamificationApi.friends(token));
     } catch (caughtError) {
-      setFriendMessage(caughtError instanceof Error ? caughtError.message : "Impossible d’ajouter cet ami.");
+      setFriendMessage(caughtError instanceof Error ? caughtError.message : "Impossible d’envoyer la demande.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function addFriend(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await sendFriendRequest(friendUsername);
+  }
+
+  async function acceptFriend(username: string) {
+    if (!token) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await gamificationApi.acceptFriend(token, username);
+      setFriends(await gamificationApi.friends(token));
+      if (period === "friends") {
+        setLeaderboard(await gamificationApi.leaderboard(token, period));
+      }
+      setFriendMessage(`${username} est maintenant dans vos amis.`);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "Impossible d’accepter cette demande.");
     } finally {
       setSaving(false);
     }
@@ -164,10 +197,12 @@ export default function LeaderboardPage() {
             {!leaderboard ? <PageLoader label="Chargement du classement…" /> : leaderboard.entries.length === 0 ? <p className="p-6 text-sm text-slate-500">Aucun apprenant dans cette catégorie pour le moment.</p> : (
               <ol className="divide-y divide-slate-100 dark:divide-slate-800">
                 {leaderboard.entries.map((entry) => (
-                  <li key={entry.user_id} className="flex items-center gap-4 px-5 py-4">
-                    <span className={cn("grid h-9 w-9 place-items-center rounded-2xl text-sm font-black", entry.rank <= 3 ? "bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-100" : "bg-slate-100 text-slate-500 dark:bg-slate-800")}>{entry.rank}</span>
-                    <div className="flex-1"><p className="font-bold">{entry.username}</p>{entry.user_id === user.id && <p className="text-xs text-brand-600">C’est vous</p>}</div>
-                    <span className="font-black text-brand-600 dark:text-brand-100">{entry.total_xp} XP</span>
+                  <li key={entry.user_id} className="flex items-center gap-2 px-3 py-4 sm:gap-4 sm:px-5">
+                    <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-2xl text-sm font-black", entry.rank <= 3 ? "bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-100" : "bg-slate-100 text-slate-500 dark:bg-slate-800")}>{entry.rank}</span>
+                    <UserAvatar avatar={entry.avatar} size={40} className="shrink-0" />
+                    <div className="min-w-0 flex-1"><p className="truncate font-bold">{entry.username}</p>{entry.user_id === user.id && <p className="text-xs text-brand-600">C’est vous</p>}</div>
+                    {entry.user_id !== user.id && <Button variant="ghost" size="sm" className="shrink-0 px-2" disabled={saving} onClick={() => { void sendFriendRequest(entry.username); }} aria-label={`Envoyer une demande d’amitié à ${entry.username}`}><UserPlus className="h-4 w-4" /><span className="hidden sm:inline">Ajouter</span></Button>}
+                    <span className="shrink-0 font-black text-brand-600 dark:text-brand-100">{entry.total_xp} XP</span>
                   </li>
                 ))}
               </ol>
@@ -194,8 +229,35 @@ export default function LeaderboardPage() {
 
       <section className="mt-10 grid gap-5 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><UserPlus className="h-5 w-5" />Ajouter un ami</CardTitle><CardDescription>Le classement Amis include vous et vos contacts.</CardDescription></CardHeader>
-          <CardContent><form onSubmit={addFriend} className="flex flex-col gap-3 sm:flex-row"><Input value={friendUsername} onChange={(event) => setFriendUsername(event.target.value)} placeholder="Nom d’utilisateur" aria-label="Nom d’utilisateur de l’ami" required /><Button type="submit" disabled={saving || !friendUsername.trim()}>Ajouter</Button></form>{friendMessage && <p className="mt-3 text-sm text-brand-600">{friendMessage}</p>}</CardContent>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><UserPlus className="h-5 w-5" />Demandes d’amis</CardTitle>
+            <CardDescription>Envoyez une demande depuis le classement ou par nom d’utilisateur. L’autre compte doit l’accepter avant d’entrer dans le classement Amis.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <form onSubmit={addFriend} className="flex flex-col gap-3 sm:flex-row">
+              <Input value={friendUsername} onChange={(event) => setFriendUsername(event.target.value)} placeholder="Nom d’utilisateur" aria-label="Nom d’utilisateur de l’ami" required />
+              <Button type="submit" disabled={saving || !friendUsername.trim()}>Envoyer la demande</Button>
+            </form>
+            {friendMessage && <p className="text-sm text-brand-600">{friendMessage}</p>}
+            {friends.length > 0 && (
+              <div className="flex flex-col gap-2">
+                {friends.map((friend) => (
+                  <div key={friend.id} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800">
+                    <UserAvatar avatar={friend.avatar} size={36} className="shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold">{friend.username}</p>
+                      <p className="text-xs text-slate-500">{friend.direction === "incoming" ? "Demande reçue" : friend.direction === "outgoing" ? "En attente d’acceptation" : "Ami accepté"}</p>
+                    </div>
+                    {friend.direction === "incoming" ? (
+                      <Button size="sm" onClick={() => { void acceptFriend(friend.username); }} disabled={saving}>Accepter</Button>
+                    ) : (
+                      <Badge>{friend.status === "accepted" ? "Ami" : "En attente"}</Badge>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
         </Card>
         <Card>
           <CardHeader><CardTitle>Réglages de progression</CardTitle><CardDescription>Choisissez votre fuseau pour les streaks et votre visibilité dans les classements.</CardDescription></CardHeader>

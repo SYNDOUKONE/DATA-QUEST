@@ -81,6 +81,23 @@ def read_leaderboard(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid leaderboard period")
 
 
+@router.get("/friends", response_model=list[FriendRead])
+def read_friends(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return gamification_service.list_friends(db, current_user)
+
+
+@router.post("/friends/{username}/accept", response_model=FriendRead)
+def accept_friend(
+    username: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    friend = gamification_service.accept_friend(db, current_user, username)
+    if friend is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Friend request not found")
+    return friend
+
+
 @router.post("/friends/{username}", response_model=FriendRead)
 def add_friend(
     username: str,

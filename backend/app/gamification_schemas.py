@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -56,6 +57,7 @@ class LeaderboardEntry(BaseModel):
     rank: int
     user_id: int
     username: str
+    avatar: dict
     total_xp: int
 
 
@@ -81,4 +83,7 @@ class HeartRecoveryResult(BaseModel):
 class FriendRead(BaseModel):
     id: int
     username: str
+    avatar: dict
+    status: Literal["pending", "accepted"]
+    direction: Literal["incoming", "outgoing", "accepted"]
     added: bool
