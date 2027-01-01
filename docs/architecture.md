@@ -42,7 +42,7 @@ PostgreSQL            Redis
 - `app/payments/` et `app/subscription_service.py` : provider de paiement abstrait et workflows freemium.
 - `app/admin_service.py` et `app/routers/admin.py` : RBAC, analytics, announcements, reports, audit et review des projets.
 - `app/practice/` : abstraction d’exécution et provider Docker isolé.
-- `app/practice_service.py`, `app/certificate_pdf.py` et `app/routers/practice.py` : projets, examens, certificats et PDF.
+- `app/practice_service.py`, `app/certificate_pdf.py` et `app/routers/practice.py` : projets, certificats et PDF ; les endpoints d’évaluations historiques restent compatibles mais ne sont plus utilisés par l’interface.
 - `frontend/next.config.mjs` : en-têtes de sécurité, CSP, compression et configuration de production Next.js.
 - `frontend/components/user-avatar.tsx` et `frontend/app/dashboard/profil/` : avatars SVG originaux et page de personnalisation.
 - `frontend/public/` : manifest PWA, icônes et service worker.

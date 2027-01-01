@@ -92,7 +92,7 @@ export default function CertificatesPage() {
 
   return (
     <AppShell user={user}>
-      <section><Badge>Phase 7 · Certification</Badge><h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Vos certificats DATA QUEST</h1><p className="mt-3 max-w-2xl leading-7 text-slate-500 dark:text-slate-400">Émettez un certificat après completion du parcours, réussite des évaluations et validation des projets requis.</p></section>
+      <section><Badge>Phase 7 · Certification</Badge><h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Vos certificats DATA QUEST</h1><p className="mt-3 max-w-2xl leading-7 text-slate-500 dark:text-slate-400">Émettez un certificat après completion de tous les modules du parcours et validation des projets requis.</p></section>
       {error && <div className="mt-6"><PageError message={error} /></div>}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">

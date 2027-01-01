@@ -31,5 +31,5 @@ Sur iOS, Safari est généralement nécessaire pour l’installation d’une PWA
 - L’application se lance en mode standalone depuis l’écran d’accueil.
 - Le service worker met en cache la navigation de base et la page offline, jamais les APIs authentifiées `/api/`.
 - Les completions de leçons, les payments et les quotas IA doivent être resynchronisés après reconnexion.
-- La clé Mistral personnelle n’est pas enregistrée : la ressaisir après avoir fermé ou actualisé la page QUESTY.
+- QUESTY utilise automatiquement la clé Mistral configurée côté serveur ; aucun utilisateur n’a à ressaisir une clé, et chaque client conserve son propre quota.
 - Tester l’installation sur un appareil réel ou dans les outils de développement mobile de Chrome avant la mise en production.

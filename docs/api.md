@@ -75,7 +75,7 @@ La réponse contient `is_correct`, la correction, l’explication, les XP évent
 
 `POST /learning/lessons/{id}/complete`
 
-Crée la progression si tous les exercices sont réussis et attribue les XP de leçon une seule fois. Sans validation complète des exercices, l’API retourne `409`. Si la leçon précédente n’est pas terminée, la completion retourne `403`. La dernière bonne réponse appelle cette validation automatiquement ; les appels répétés restent idempotents.
+Crée la progression si tous les exercices sont réussis et attribue les XP de leçon une seule fois. Sans validation complète des exercices, l’API retourne `409`. Si la leçon précédente n’est pas terminée, la completion retourne `403`. Si une progression existe déjà sans transaction XP, la récompense de leçon est récupérée une seule fois. La dernière bonne réponse appelle cette validation automatiquement ; les appels répétés restent idempotents.
 
 ### Progression
 
@@ -100,13 +100,13 @@ Les niveaux sont Beginner, Explorer, Apprentice, Practitioner, Advanced, Expert 
 
 ## QUESTY AI — Phase 4
 
-- `POST /ai/tutor` avec `{"question": "...", "lesson_id": 1}` : réponse contextuelle et conversation persistée, en utilisant automatiquement la clé Mistral chiffrée du compte.
+- `POST /ai/tutor` avec `{"question": "...", "lesson_id": 1}` : réponse contextuelle et conversation persistée, en utilisant automatiquement la clé Mistral configurée côté serveur.
 - `POST /ai/hints/{exercise_id}` : indice pédagogique sans envoi de la correction au provider.
 - `POST /ai/exercises` avec `{"lesson_id": 1, "count": 2, "save": true}` : génération JSON validée et enregistrement, réservé aux instructeurs/administrateurs (`403` pour un étudiant).
-- `GET /ai/status` : indique `configured` et `key_source` (`request`, `account` ou `none`), sans exposer la clé.
-- `GET /ai/usage` : requêtes quotidiennes, tokens et limite par minute.
+- `GET /ai/status` : indique `configured` et `key_source` (`request`, `account`, `server` ou `none`), sans exposer la clé.
+- `GET /ai/usage` : requêtes quotidiennes, tokens et limite par minute du client authentifié.
 
-L’en-tête optionnel `X-Mistral-API-Key` peut remplacer ponctuellement la clé du compte, mais il n’est pas requis. Sans clé de compte ni en-tête valide, les endpoints de génération retournent `503`. La variable serveur `MISTRAL_API_KEY` n’est pas utilisée comme solution de repli pour ces endpoints. Les quotas dépassés retournent `429`.
+L’en-tête optionnel `X-Mistral-API-Key` peut remplacer ponctuellement la clé, mais il n’est pas requis. `MISTRAL_API_KEY` est prioritaire et utilisée automatiquement ; une clé de compte valide sert de repli si elle est absente. Sans clé utilisable, les endpoints retournent `503`. Les quotas sont isolés par `user_id`, même avec une clé serveur partagée, et les quotas dépassés retournent `429`.
 
 ## Freemium — Phase 5
 
@@ -135,9 +135,8 @@ Les annonces publiées sont publiques via `GET /announcements`; les apprenants p
 - `GET /projects`, `GET /projects/{slug}` et `POST /projects/{id}/submit` : catalogue et soumissions de projets, avec verrouillage tant que les modules requis ne sont pas terminés (`403` pour le détail ou l’envoi).
 - `GET /project-submissions` : soumissions du learner.
 - `PATCH /admin/project-submissions/{id}` avec `{"status": "approved|rejected"}` : review RBAC.
-- `GET /assessments` et `GET /assessments/{id}` : examens sans réponses correctes.
-- `POST /assessments/{id}/attempt` avec `{"answers": {"q1": "..."}}` : notation et corrections après submission.
-- `POST /certificates/issue` avec `{"learning_path_id": 1}` : émission idempotente après completion de tous les modules, validation des examens et projets requis.
+- Les endpoints historiques `/assessments` restent disponibles pour compatibilité, mais l’interface Pratique ne les affiche plus et ils ne sont pas exigés pour les certificats.
+- `POST /certificates/issue` avec `{"learning_path_id": 1}` : émission idempotente après completion de tous les modules et validation des projets requis.
 - `GET /certificates/mine`, `GET /certificates/verify/{uid}` et `GET /certificates/{uid}/pdf` : liste, vérification publique et PDF.
 
 ## Profil et avatars

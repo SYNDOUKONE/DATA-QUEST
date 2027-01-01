@@ -137,20 +137,20 @@ export default function QuestyPage() {
 
       <Card className="mt-6 border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-slate-900">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-blue-600" />{language === "en" ? "Automatic account AI access" : "Accès IA automatique du compte"}</CardTitle>
-          <CardDescription>{language === "en" ? "Your administrator configures your encrypted Mistral key once. QUESTY uses it automatically; you never have to enter it." : "Votre administrateur configure une fois votre clé Mistral chiffrée. QUESTY l’utilise automatiquement ; vous n’avez rien à saisir."}</CardDescription>
+          <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-blue-600" />{language === "en" ? "Automatic AI access" : "Accès IA automatique"}</CardTitle>
+          <CardDescription>{language === "en" ? "QUESTY uses the server’s Mistral key automatically. Every client has its own usage quota; you never have to enter a key." : "QUESTY utilise automatiquement la clé Mistral du serveur. Chaque client a son propre quota ; vous n’avez aucune clé à saisir."}</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-sm font-semibold" role="status">
             {aiConfigured
-              ? (language === "en" ? "AI is ready for this account. Your key is used automatically and remains private." : "L’IA est prête pour ce compte. Votre clé est utilisée automatiquement et reste privée.")
-              : (language === "en" ? "No account key is configured yet. Contact your administrator to enable QUESTY." : "Aucune clé de compte n’est configurée. Contactez votre administrateur pour activer QUESTY.")}
+              ? (language === "en" ? "AI is ready. Your usage is counted separately from every other client." : "L’IA est prête. Votre consommation est comptée séparément de celle des autres clients.")
+              : (language === "en" ? "The server AI key is not configured. Please contact the platform administrator." : "La clé IA du serveur n’est pas configurée. Contactez l’administrateur de la plateforme.")}
           </p>
         </CardContent>
       </Card>
 
       {error && <div className="mt-6"><PageError message={error} /></div>}
-      {aiStatus && <p className="mt-3 text-xs text-slate-400">Modèle : {aiStatus.model} · {aiStatus.key_source === "account" ? (language === "en" ? "administrator-managed account key" : "clé de compte gérée par l’administrateur") : (language === "en" ? "AI key unavailable" : "clé IA indisponible")}</p>}
+      {aiStatus && <p className="mt-3 text-xs text-slate-400">Modèle : {aiStatus.model} · {aiStatus.key_source === "account" ? (language === "en" ? "account key" : "clé de compte") : aiStatus.key_source === "server" ? (language === "en" ? "server key with per-client quotas" : "clé serveur avec quotas par client") : aiStatus.key_source === "request" ? (language === "en" ? "request key" : "clé de requête") : (language === "en" ? "AI key unavailable" : "clé IA indisponible")}</p>}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card>
@@ -197,7 +197,7 @@ export default function QuestyPage() {
         <CardHeader><CardTitle className="flex items-center gap-2"><BarChart3 className="h-5 w-5 text-blue-500" />Consommation IA</CardTitle><CardDescription>Quotas configurables côté administration et calculés à partir des usages enregistrés.</CardDescription></CardHeader>
         <CardContent>{usage ? <dl className="grid gap-4 text-sm sm:grid-cols-3"><div><dt className="text-slate-500">Requêtes aujourd’hui</dt><dd className="mt-1 text-xl font-black">{usage.daily_requests_used}/{usage.daily_requests_limit}</dd></div><div><dt className="text-slate-500">Tokens aujourd’hui</dt><dd className="mt-1 text-xl font-black">{usage.daily_tokens_used}/{usage.daily_tokens_limit}</dd></div><div><dt className="text-slate-500">Requêtes / minute</dt><dd className="mt-1 text-xl font-black">{usage.per_minute_requests_used}/{usage.per_minute_requests_limit}</dd></div></dl> : <PageLoader label="Chargement des quotas…" />}</CardContent>
       </Card>
-      <p className="mt-5 text-xs leading-5 text-slate-400">Chaque compte utilise sa propre clé Mistral chiffrée, fournie automatiquement par l’administrateur. La clé serveur globale n’est pas utilisée pour les clients et n’est jamais exposée.</p>
+      <p className="mt-5 text-xs leading-5 text-slate-400">QUESTY utilise la clé Mistral configurée côté serveur. Les requêtes, tokens et limites par minute sont calculés séparément pour chaque client ; la clé n’est jamais exposée au navigateur.</p>
     </AppShell>
   );
 }

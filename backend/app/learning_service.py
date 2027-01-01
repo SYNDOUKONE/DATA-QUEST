@@ -386,18 +386,17 @@ def complete_lesson(db: Session, user: User, lesson_id: int) -> LessonCompleteRe
     progress = db.scalar(
         select(UserProgress).where(UserProgress.user_id == user.id, UserProgress.lesson_id == lesson.id)
     )
-    xp_awarded = 0
     if progress is None:
         db.add(UserProgress(user_id=user.id, lesson_id=lesson.id, score=0))
-        xp_awarded = award_xp(
-            db,
-            user,
-            lesson.xp_reward,
-            "lesson",
-            lesson.id,
-            f"Leçon terminée : {lesson.title}",
-        )
-        db.commit()
+    xp_awarded = award_xp(
+        db,
+        user,
+        lesson.xp_reward,
+        "lesson",
+        lesson.id,
+        f"Leçon terminée : {lesson.title}",
+    )
+    db.commit()
 
     completed_lessons = len(completed_lesson_ids(db, user.id))
     return LessonCompleteResult(

@@ -230,7 +230,7 @@ export type AIUsageTokens = {
 export type AIStatus = {
   configured: boolean;
   model: string;
-  key_source: "request" | "account" | "none";
+  key_source: "request" | "account" | "server" | "none";
   language: Language;
 };
 

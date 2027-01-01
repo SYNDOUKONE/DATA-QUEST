@@ -4,8 +4,6 @@ from sqlalchemy import select
 from app.database import SessionLocal
 from app.main import app
 from app.models import (
-    Assessment,
-    AssessmentAttempt,
     Course,
     LearningPath,
     Lesson,
@@ -172,8 +170,6 @@ def test_certificate_issue_verification_and_pdf(client):
         ).all()
         for lesson in lessons:
             db.add(UserProgress(user_id=user.id, lesson_id=lesson.id, score=100))
-        assessment = db.scalar(select(Assessment).where(Assessment.learning_path_id == path["id"]))
-        db.add(AssessmentAttempt(user_id=user.id, assessment_id=assessment.id, score=100, passed=True))
         project = db.scalar(select(Project).where(Project.slug == "python-data-cleaning"))
         db.add(ProjectSubmission(user_id=user.id, project_id=project.id, content="Projet validé", status="approved"))
         db.commit()
