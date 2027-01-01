@@ -296,6 +296,19 @@ class AIUsage(Base):
     conversation: Mapped[AIConversation | None] = relationship()
 
 
+class UserAIKey(Base):
+    __tablename__ = "user_ai_keys"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_user_ai_keys_user"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    encrypted_key: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+    user: Mapped[User] = relationship()
+
+
 class SubscriptionPlan(Base):
     __tablename__ = "subscription_plans"
 

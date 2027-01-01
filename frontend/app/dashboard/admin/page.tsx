@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import { AdminAIKeyManager } from "@/components/admin-ai-key-manager";
 import { AppShell } from "@/components/app-shell";
 import { PageError, PageLoader } from "@/components/page-state";
 import { Badge } from "@/components/ui/badge";
@@ -209,6 +210,7 @@ export default function AdminPage() {
 
           {activeTab === "users" && isAdmin && (
             <Card>
+              <AdminAIKeyManager users={users} token={token} />
               <CardHeader><CardTitle>Utilisateurs & rôles</CardTitle><CardDescription>Seul un super-administrateur peut modifier les rôles.</CardDescription></CardHeader>
               <CardContent className="overflow-x-auto p-0">
                 <table className="w-full min-w-[640px] text-left text-sm">

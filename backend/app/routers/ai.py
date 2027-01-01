@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.ai.deps import get_ai_provider, request_mistral_key
+from app.ai.keys import account_key_status
 from app.ai.provider import AIProvider, AIProviderError, AIProviderUnavailable, AIQuotaExceeded
 from app.ai.quotas import get_quota_info
 from app.ai.schemas import (
@@ -13,7 +14,7 @@ from app.ai.schemas import (
     TutorResponse,
 )
 from app.ai.service import AITutorService
-from app.config import mistral_key_configured, settings
+from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user, require_content_manager
 from app.i18n import language_for
@@ -23,12 +24,16 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 
 
 @router.get("/status")
-def ai_status(request: Request, current_user: User = Depends(get_current_user)):
-    api_key = request_mistral_key(request)
+def ai_status(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    configured, key_source, _ = account_key_status(db, current_user, request_mistral_key(request))
     return {
-        "configured": mistral_key_configured(api_key),
+        "configured": configured,
         "model": settings.mistral_model,
-        "key_source": "request",
+        "key_source": key_source,
         "language": language_for(current_user),
     }
 

@@ -5,10 +5,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import admin_service
+from app.ai.keys import account_key_record, encrypt_api_key
+from app.ai.provider import AIProviderUnavailable
 from app.admin_schemas import (
     AdminOverview,
     AdminUserRead,
     AdminUserUpdate,
+    AIKeyStatus,
+    AIKeyUpdate,
     AIUsageAdminRead,
     AnnouncementCreate,
     AnnouncementUpdate,
@@ -24,7 +28,7 @@ from app.admin_schemas import (
 )
 from app.database import get_db
 from app.deps import require_administrator, require_content_manager, require_super_administrator
-from app.models import Announcement, Course, Exercise, Lesson, Module, ProjectSubmission, Report, School, User
+from app.models import Announcement, Course, Exercise, Lesson, Module, ProjectSubmission, Report, School, User, UserAIKey
 from app.monitoring import metrics_snapshot
 from app.practice_schemas import ProjectSubmissionReview
 
@@ -68,6 +72,69 @@ def update_user(
         setattr(user, field, value)
     commit_action(db, current_user, "user.updated", "user", user.id, {"fields": list(changes)})
     return user
+
+
+def _ai_key_status(user: User, record: UserAIKey | None) -> AIKeyStatus:
+    return AIKeyStatus(
+        user_id=user.id,
+        username=user.username,
+        configured=record is not None,
+        updated_at=record.updated_at if record is not None else None,
+    )
+
+
+@router.get("/ai-keys", response_model=list[AIKeyStatus])
+def list_ai_keys(db: Session = Depends(get_db), current_user: User = Depends(require_administrator)):
+    users = db.scalars(select(User).order_by(User.id)).all()
+    records = {
+        record.user_id: record
+        for record in db.scalars(select(UserAIKey)).all()
+    }
+    return [_ai_key_status(user, records.get(user.id)) for user in users]
+
+
+@router.put("/users/{user_id}/ai-key", response_model=AIKeyStatus)
+def upsert_ai_key(
+    user_id: int,
+    payload: AIKeyUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_administrator),
+):
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    try:
+        encrypted_key = encrypt_api_key(payload.api_key)
+    except ValueError as error:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid API key") from error
+    except AIProviderUnavailable as error:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
+
+    record = account_key_record(db, user)
+    if record is None:
+        record = UserAIKey(user_id=user.id, encrypted_key=encrypted_key)
+        db.add(record)
+    else:
+        record.encrypted_key = encrypted_key
+    commit_action(db, current_user, "ai_key.updated", "user", user.id, {"configured": True})
+    return _ai_key_status(user, record)
+
+
+@router.delete("/users/{user_id}/ai-key", response_model=AIKeyStatus)
+def delete_ai_key(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_administrator),
+):
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    record = account_key_record(db, user)
+    if record is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="AI key not configured")
+    db.delete(record)
+    commit_action(db, current_user, "ai_key.deleted", "user", user.id, {"configured": False})
+    return _ai_key_status(user, None)
 
 
 @router.get("/schools")

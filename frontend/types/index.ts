@@ -228,7 +228,7 @@ export type AIUsageTokens = {
 export type AIStatus = {
   configured: boolean;
   model: string;
-  key_source: "request";
+  key_source: "request" | "account" | "none";
   language: Language;
 };
 
@@ -322,6 +322,13 @@ export type AdminUser = {
   role: RoleName;
   is_active: boolean;
   created_at: string;
+};
+
+export type AdminAIKeyStatus = {
+  user_id: number;
+  username: string;
+  configured: boolean;
+  updated_at: string | null;
 };
 
 export type AdminOverview = {

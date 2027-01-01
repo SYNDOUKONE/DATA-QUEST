@@ -100,13 +100,13 @@ Les niveaux sont Beginner, Explorer, Apprentice, Practitioner, Advanced, Expert 
 
 ## QUESTY AI — Phase 4
 
-- `POST /ai/tutor` avec `{"question": "...", "lesson_id": 1}` et l’en-tête `X-Mistral-API-Key` : réponse contextuelle et conversation persistée.
-- `POST /ai/hints/{exercise_id}` avec la même clé personnelle : indice pédagogique sans envoi de la correction au provider.
-- `POST /ai/exercises` avec `{"lesson_id": 1, "count": 2, "save": true}` et la même clé personnelle : génération JSON validée et enregistrement, réservé aux instructeurs/administrateurs (`403` pour un étudiant).
-- `GET /ai/status` : indique si la clé personnelle est présente dans la requête, sans exposer sa valeur.
+- `POST /ai/tutor` avec `{"question": "...", "lesson_id": 1}` : réponse contextuelle et conversation persistée, en utilisant automatiquement la clé Mistral chiffrée du compte.
+- `POST /ai/hints/{exercise_id}` : indice pédagogique sans envoi de la correction au provider.
+- `POST /ai/exercises` avec `{"lesson_id": 1, "count": 2, "save": true}` : génération JSON validée et enregistrement, réservé aux instructeurs/administrateurs (`403` pour un étudiant).
+- `GET /ai/status` : indique `configured` et `key_source` (`request`, `account` ou `none`), sans exposer la clé.
 - `GET /ai/usage` : requêtes quotidiennes, tokens et limite par minute.
 
-En l’absence d’en-tête `X-Mistral-API-Key` valide, les endpoints de génération retournent `503`. La variable serveur `MISTRAL_API_KEY` n’est pas utilisée comme solution de repli pour ces endpoints. Les quotas dépassés retournent `429`.
+L’en-tête optionnel `X-Mistral-API-Key` peut remplacer ponctuellement la clé du compte, mais il n’est pas requis. Sans clé de compte ni en-tête valide, les endpoints de génération retournent `503`. La variable serveur `MISTRAL_API_KEY` n’est pas utilisée comme solution de repli pour ces endpoints. Les quotas dépassés retournent `429`.
 
 ## Freemium — Phase 5
 
@@ -125,7 +125,7 @@ Les endpoints `/admin/*` sont protégés par RBAC :
 - `require_administrator` : administrator, super_admin pour users en lecture, announcements, analytics, reports et audit.
 - `require_super_administrator` : super_admin uniquement pour modifier les rôles.
 
-Endpoints principaux : `GET /admin/overview`, `GET/PATCH /admin/users`, `POST/PATCH /admin/schools`, `POST /admin/courses|modules|lessons|exercises`, `PATCH /admin/exercises/{id}`, `GET/POST/PATCH /admin/announcements`, `GET /admin/reports`, `PATCH /admin/reports/{id}`, `GET /admin/ai-usage`, `GET /admin/subscriptions`, `GET /admin/audit-logs`.
+Endpoints principaux : `GET /admin/overview`, `GET/PATCH /admin/users`, `GET /admin/ai-keys`, `PUT/DELETE /admin/users/{id}/ai-key`, `POST/PATCH /admin/schools`, `POST /admin/courses|modules|lessons|exercises`, `PATCH /admin/exercises/{id}`, `GET/POST/PATCH /admin/announcements`, `GET /admin/reports`, `PATCH /admin/reports/{id}`, `GET /admin/ai-usage`, `GET /admin/subscriptions`, `GET /admin/audit-logs`.
 
 Les annonces publiées sont publiques via `GET /announcements`; les apprenants peuvent créer un report via `POST /reports`.
 

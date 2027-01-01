@@ -56,6 +56,8 @@ La migration `0003_gamification.py` ajoute :
 
 La migration `0004_ai.py` ajoute `ai_conversations`, `ai_messages` et `ai_usage` pour persister les conversations, messages et la consommation des providers.
 
+La migration `0012_user_ai_keys.py` ajoute `user_ai_keys` : une clé unique par utilisateur, avec `encrypted_key` chiffrée, et les dates de création/modification. La clé Mistral en clair n’est jamais stockée dans cette table. La suppression d’un utilisateur supprime en cascade sa clé.
+
 ## Freemium — Phase 5
 
 La migration `0005_subscriptions.py` ajoute `subscription_plans`, `user_subscriptions` et `payments` pour les plans configurables, les périodes d’abonnement et l’historique des paiements.

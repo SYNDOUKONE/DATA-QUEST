@@ -2,16 +2,18 @@ import asyncio
 import json
 
 import pytest
+from cryptography.fernet import Fernet
 from fastapi import Request
 from sqlalchemy import select
 
 from app.ai.deps import get_ai_provider
+from app.ai.keys import decrypt_api_key
 from app.ai.mistral import MistralProvider
 from app.ai.provider import AIResponse, AIProviderUnavailable
 from app.config import settings
 from app.database import SessionLocal
 from app.main import app
-from app.models import AIUsage, Exercise, User
+from app.models import AIUsage, Exercise, User, UserAIKey
 from tests.test_learning import auth_headers
 from tests.test_admin import set_role
 
@@ -54,6 +56,13 @@ def fake_provider():
     app.dependency_overrides[get_ai_provider] = lambda: provider
     yield provider
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def encryption_key(monkeypatch):
+    key = Fernet.generate_key().decode("ascii")
+    monkeypatch.setattr(settings, "ai_key_encryption_key", key)
+    return key
 
 
 def lesson_for_user(client, headers):
@@ -150,7 +159,7 @@ def test_ai_uses_request_key_without_server_fallback(client, monkeypatch):
     status = client.get("/api/ai/status", headers=headers)
     assert status.status_code == 200
     assert status.json()["configured"] is False
-    assert status.json()["key_source"] == "request"
+    assert status.json()["key_source"] == "none"
     assert "api_key" not in status.json()
 
     with_key = client.get(
@@ -210,3 +219,127 @@ def test_mistral_provider_requires_a_key():
         provider = MistralProvider(api_key=api_key, base_url="https://api.mistral.ai/v1", default_model="test")
         with pytest.raises(AIProviderUnavailable):
             asyncio.run(provider.chat([{"role": "user", "content": "Bonjour"}], model="test", max_tokens=10))
+
+
+def register_student(client):
+    response = client.post(
+        "/api/auth/register",
+        json={"email": "student-ai@example.com", "username": "student_ai", "password": "password123"},
+    )
+    assert response.status_code == 201
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "student-ai@example.com", "password": "password123"},
+    )
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+def test_admin_encrypted_account_key_is_used_without_request_header(client, encryption_key):
+    admin_headers = auth_headers(client)
+    set_role("python@example.com", "administrator")
+    student_headers = register_student(client)
+    with SessionLocal() as db:
+        student = db.scalar(select(User).where(User.email == "student-ai@example.com"))
+        student_id = student.id
+
+    response = client.put(
+        f"/api/admin/users/{student_id}/ai-key",
+        headers=admin_headers,
+        json={"api_key": "test-account-key"},
+    )
+    assert response.status_code == 200
+    assert response.json()["configured"] is True
+    assert "test-account-key" not in response.text
+
+    with SessionLocal() as db:
+        record = db.scalar(select(UserAIKey).where(UserAIKey.user_id == student_id))
+        assert record.encrypted_key != "test-account-key"
+        assert decrypt_api_key(record.encrypted_key) == "test-account-key"
+
+    status = client.get("/api/ai/status", headers=student_headers)
+    assert status.status_code == 200
+    assert status.json()["configured"] is True
+    assert status.json()["key_source"] == "account"
+    assert "test-account-key" not in status.text
+
+    request = Request({"type": "http", "method": "POST", "path": "/api/ai/tutor", "headers": []})
+    with SessionLocal() as db:
+        student = db.get(User, student_id)
+        provider = get_ai_provider(request, db=db, current_user=student)
+    assert isinstance(provider, MistralProvider)
+    assert provider.api_key == "test-account-key"
+
+    logs = client.get("/api/admin/audit-logs", headers=admin_headers)
+    assert logs.status_code == 200
+    assert "test-account-key" not in logs.text
+    assert any(log["action"] == "ai_key.updated" for log in logs.json())
+
+
+def test_admin_ai_key_rbac_replace_delete_and_encryption_configuration(client, encryption_key, monkeypatch):
+    admin_headers = auth_headers(client)
+    student_headers = register_student(client)
+    with SessionLocal() as db:
+        student_id = db.scalar(select(User).where(User.email == "student-ai@example.com")).id
+
+    forbidden = client.put(
+        f"/api/admin/users/{student_id}/ai-key",
+        headers=student_headers,
+        json={"api_key": "test-account-key"},
+    )
+    assert forbidden.status_code == 403
+
+    set_role("python@example.com", "super_admin")
+    first = client.put(
+        f"/api/admin/users/{student_id}/ai-key",
+        headers=admin_headers,
+        json={"api_key": "test-account-key"},
+    )
+    assert first.status_code == 200
+    replaced = client.put(
+        f"/api/admin/users/{student_id}/ai-key",
+        headers=admin_headers,
+        json={"api_key": "test-replacement-key"},
+    )
+    assert replaced.status_code == 200
+    with SessionLocal() as db:
+        records = db.scalars(select(UserAIKey).where(UserAIKey.user_id == student_id)).all()
+        assert len(records) == 1
+        assert decrypt_api_key(records[0].encrypted_key) == "test-replacement-key"
+
+    deleted = client.delete(f"/api/admin/users/{student_id}/ai-key", headers=admin_headers)
+    assert deleted.status_code == 200
+    assert deleted.json()["configured"] is False
+    assert client.delete(f"/api/admin/users/{student_id}/ai-key", headers=admin_headers).status_code == 404
+
+    monkeypatch.setattr(settings, "ai_key_encryption_key", None)
+    unavailable = client.put(
+        f"/api/admin/users/{student_id}/ai-key",
+        headers=admin_headers,
+        json={"api_key": "test-account-key"},
+    )
+    assert unavailable.status_code == 503
+
+
+def test_unavailable_account_encryption_returns_clean_ai_status_and_503(client, encryption_key):
+    admin_headers = auth_headers(client)
+    set_role("python@example.com", "administrator")
+    student_headers = register_student(client)
+    with SessionLocal() as db:
+        student_id = db.scalar(select(User).where(User.email == "student-ai@example.com")).id
+    assert client.put(
+        f"/api/admin/users/{student_id}/ai-key",
+        headers=admin_headers,
+        json={"api_key": "test-account-key"},
+    ).status_code == 200
+
+    with SessionLocal() as db:
+        record = db.scalar(select(UserAIKey).where(UserAIKey.user_id == student_id))
+        record.encrypted_key = "not-a-valid-encrypted-key"
+        db.commit()
+
+    status = client.get("/api/ai/status", headers=student_headers)
+    assert status.status_code == 200
+    assert status.json()["configured"] is False
+    assert status.json()["key_source"] == "account"
+    response = client.post("/api/ai/tutor", headers=student_headers, json={"question": "Bonjour"})
+    assert response.status_code == 503
