@@ -28,10 +28,17 @@ router = APIRouter(tags=["practice"])
 @router.get("/practice/status")
 def code_execution_status(current_user: User = Depends(get_current_user)):
     enabled = settings.code_execution_enabled
+    provider = settings.code_execution_provider.lower()
+    docker_required = provider != "piston"
+    if enabled:
+        message = f"Executor {provider.capitalize()} configuré"
+    else:
+        message = "Exécution désactivée : configurez un executor isolé puis activez CODE_EXECUTION_ENABLED=true"
     return {
         "enabled": enabled,
-        "docker_required": True,
-        "message": "Executor Docker configuré" if enabled else "Exécution désactivée : configurez un executor Docker isolé puis activez CODE_EXECUTION_ENABLED=true",
+        "provider": provider,
+        "docker_required": docker_required,
+        "message": message,
     }
 
 
