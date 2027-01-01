@@ -16,8 +16,8 @@ def test_summary_tracks_streak_and_first_badge(client):
 
     assert summary.status_code == 200
     data = summary.json()
-    assert data["total_xp"] == 50
-    assert data["level"]["name"] == "Beginner"
+    assert data["total_xp"] == 110
+    assert data["level"]["name"] == "Explorer"
     assert data["current_streak"] == 1
     assert data["hearts"] == 5
     assert len(data["badges"]) == 8

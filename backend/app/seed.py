@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.catalog_data import SCHOOL_SPECS
 from app.config import settings
+from app.course_content import CATALOG_EN, build_lesson_payload
 from app.gamification_seed import seed_gamification
 from app.practice_seed import seed_practice_content
 from app.subscription_seed import seed_subscription_plans
@@ -130,12 +131,134 @@ def generated_exercise(spec: dict, module_title: str) -> dict:
     }
 
 
+def _translation_values(data: dict) -> dict:
+    return {
+        "kind": data["kind"],
+        "prompt": data["prompt"],
+        "options": data["options"],
+        "correct_answer": data["correct_answer"],
+        "explanation": data["explanation"],
+    }
+
+
+def _set_translation(record, language: str, values: dict, attribute: str = "translations") -> None:
+    translations = dict(getattr(record, attribute, None) or {})
+    translations[language] = {**translations.get(language, {}), **values}
+    setattr(record, attribute, translations)
+
+
+def _set_exercise(exercise: Exercise, data: dict, include_base: bool = True) -> None:
+    if include_base:
+        exercise.kind = data["fr"]["kind"]
+        exercise.prompt = data["fr"]["prompt"]
+        exercise.options = data["fr"]["options"]
+        exercise.correct_answer = data["fr"]["correct_answer"]
+        exercise.explanation = data["fr"]["explanation"]
+    _set_translation(exercise, "en", _translation_values(data["en"]))
+
+
+def _new_exercise(lesson: Lesson, data: dict, position: int) -> Exercise:
+    exercise = Exercise(
+        lesson_id=lesson.id,
+        kind=data["fr"]["kind"],
+        prompt=data["fr"]["prompt"],
+        options=data["fr"]["options"],
+        correct_answer=data["fr"]["correct_answer"],
+        explanation=data["fr"]["explanation"],
+        position=position,
+        xp_reward=20,
+    )
+    _set_translation(exercise, "en", _translation_values(data["en"]))
+    return exercise
+
+
+def _ensure_exercises(db: Session, lesson: Lesson, payload: dict, legacy_exercises: list[dict], replace_legacy: bool) -> None:
+    existing = db.scalars(
+        select(Exercise).where(Exercise.lesson_id == lesson.id).order_by(Exercise.position, Exercise.id)
+    ).all()
+    replaced_ids = set()
+    if replace_legacy:
+        for index, legacy in enumerate(legacy_exercises):
+            exercise = next(
+                (
+                    item
+                    for item in existing
+                    if item.id not in replaced_ids
+                    and item.position == index + 1
+                    and item.prompt == legacy["prompt"]
+                ),
+                None,
+            )
+            if exercise is not None:
+                _set_exercise(exercise, payload["exercises"][index])
+                replaced_ids.add(exercise.id)
+
+    for data in payload["exercises"]:
+        match = next(
+            (
+                item
+                for item in existing
+                if item.prompt in {data["fr"]["prompt"], data["en"]["prompt"]}
+                or ((item.translations or {}).get("en", {}).get("prompt") == data["en"]["prompt"])
+            ),
+            None,
+        )
+        if match is not None:
+            if replace_legacy or not (match.translations or {}).get("en"):
+                _set_translation(match, "en", _translation_values(data["en"]))
+            continue
+        position = max((item.position for item in existing), default=0) + 1
+        exercise = _new_exercise(lesson, data, position)
+        db.add(exercise)
+        existing.append(exercise)
+
+
+def _ensure_lesson(db: Session, spec: dict, module: Module, module_title: str) -> None:
+    detailed = DETAILED_LESSONS.get(module_title) if spec["slug"] == "python-academy" else None
+    payload = build_lesson_payload(spec, module_title, detailed)
+    legacy_content = detailed["content"] if detailed else generated_content(spec, module_title)
+    legacy_exercises = detailed["exercises"] if detailed else [generated_exercise(spec, module_title)]
+    lesson = db.scalar(select(Lesson).where(Lesson.slug == payload["slug"]))
+
+    if lesson is None:
+        lesson = Lesson(
+            module_id=module.id,
+            slug=payload["slug"],
+            title=payload["title"],
+            content=payload["content"],
+            content_translations=payload["content_translations"],
+            position=1,
+            xp_reward=10,
+            is_published=True,
+        )
+        db.add(lesson)
+        db.flush()
+        for position, data in enumerate(payload["exercises"], start=1):
+            db.add(_new_exercise(lesson, data, position))
+        return
+
+    is_legacy = lesson.content == legacy_content
+    is_current = lesson.content == payload["content"]
+    is_empty = not lesson.content
+    if is_legacy or is_current or is_empty:
+        lesson.title = payload["title"]
+        lesson.content = payload["content"]
+        if is_legacy or not (lesson.content_translations or {}).get("en"):
+            lesson.content_translations = {
+                **(lesson.content_translations or {}),
+                "en": payload["content_translations"]["en"],
+            }
+        _ensure_exercises(db, lesson, payload, legacy_exercises, replace_legacy=is_legacy)
+
+
 def ensure_school(db: Session, spec: dict) -> None:
+    english = CATALOG_EN[spec["slug"]]
     school = db.scalar(select(School).where(School.slug == spec["slug"]))
     if school is None:
         school = School(slug=spec["slug"], name=spec["name"], description=spec["description"], position=SCHOOL_SPECS.index(spec) + 1)
         db.add(school)
         db.flush()
+    _set_translation(school, "en", {"name": english["name"], "description": english["description"]})
 
     learning_path = db.scalar(select(LearningPath).where(LearningPath.slug == spec["path_slug"]))
     if learning_path is None:
@@ -149,6 +272,11 @@ def ensure_school(db: Session, spec: dict) -> None:
         )
         db.add(learning_path)
         db.flush()
+    _set_translation(
+        learning_path,
+        "en",
+        {"title": english["path_title"], "description": english["path_description"], "level": "Beginner"},
+    )
 
     course = db.scalar(select(Course).where(Course.slug == spec["course_slug"]))
     if course is None:
@@ -161,6 +289,11 @@ def ensure_school(db: Session, spec: dict) -> None:
         )
         db.add(course)
         db.flush()
+    _set_translation(
+        course,
+        "en",
+        {"title": english["path_title"], "description": english["path_description"]},
+    )
 
     for position, module_title in enumerate(spec["modules"], start=1):
         module = db.scalar(
@@ -175,47 +308,12 @@ def ensure_school(db: Session, spec: dict) -> None:
             )
             db.add(module)
             db.flush()
-        if module.lessons:
-            continue
-
-        detailed = DETAILED_LESSONS.get(module_title) if spec["slug"] == "python-academy" else None
-        if detailed:
-            lesson_slug = detailed["slug"]
-            lesson_title = detailed["title"]
-            content = detailed["content"]
-            exercises = detailed["exercises"]
-        else:
-            lesson_slug = f"{spec['slug']}-{slugify(module_title)}"
-            lesson_title = module_title
-            content = generated_content(spec, module_title)
-            exercises = [generated_exercise(spec, module_title)]
-
-        if db.scalar(select(Lesson).where(Lesson.slug == lesson_slug)) is not None:
-            continue
-        lesson = Lesson(
-            module_id=module.id,
-            slug=lesson_slug,
-            title=lesson_title,
-            content=content,
-            position=1,
-            xp_reward=10,
-            is_published=True,
+        _set_translation(
+            module,
+            "en",
+            {"title": module_title, "description": f"Module {module_title} in {english['name']}."},
         )
-        db.add(lesson)
-        db.flush()
-        for exercise_position, exercise_data in enumerate(exercises, start=1):
-            db.add(
-                Exercise(
-                    lesson_id=lesson.id,
-                    kind=exercise_data["kind"],
-                    prompt=exercise_data["prompt"],
-                    options=exercise_data["options"],
-                    correct_answer=exercise_data["correct_answer"],
-                    explanation=exercise_data["explanation"],
-                    position=exercise_position,
-                    xp_reward=20,
-                )
-            )
+        _ensure_lesson(db, spec, module, module_title)
 
 
 def seed_database(db: Session) -> None:

@@ -9,6 +9,7 @@ import {
   LogOut,
   Map,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Trophy,
   UserRound,
@@ -16,13 +17,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
 import { UserAvatar } from "@/components/user-avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageToggle } from "@/components/language-toggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth-provider";
+import { translate, type TranslationKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
 
@@ -47,12 +50,29 @@ const mobileLinks = [
   { href: "/dashboard/profil", label: "Profil", icon: UserRound },
 ];
 
+const linkTranslationKeys: Record<string, TranslationKey> = {
+  "/dashboard": "home",
+  "/dashboard/parcours": "paths",
+  "/dashboard/practice": "practice",
+  "/dashboard/classement": "leaderboard",
+  "/dashboard/premium": "premium",
+  "/dashboard/projects": "projects",
+  "/dashboard/certificates": "certificates",
+  "/dashboard/questy": "questy",
+  "/dashboard/profil": "profile",
+  "/dashboard/admin": "admin",
+};
+
 export function AppShell({ children, user }: { children: ReactNode; user: User }) {
   const pathname = usePathname();
   const { logout } = useAuth();
   const links = ["instructor", "administrator", "super_admin"].includes(user.role)
     ? [...desktopLinks, { href: "/dashboard/admin", label: "Admin", icon: ShieldCheck }]
     : desktopLinks;
+
+  useEffect(() => {
+    document.documentElement.lang = user.language === "en" ? "en" : "fr";
+  }, [user.language]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -83,7 +103,7 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
                 )}
               >
                 <Icon className="h-5 w-5" />
-                {label}
+                {translate(user.language, linkTranslationKeys[href] ?? "home")}
               </Link>
             );
           })}
@@ -101,18 +121,22 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
           </Link>
           <div className="hidden items-center gap-2 lg:flex">
             <BarChart3 className="h-5 w-5 text-brand-600" />
-            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">Espace apprenant</span>
+            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">{translate(user.language, "workspace")}</span>
           </div>
           <div className="flex items-center gap-2">
+            <Link href="/install" aria-label="Installer DATA QUEST sur votre téléphone" className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-800">
+              <Smartphone className="h-5 w-5" />
+            </Link>
+            <LanguageToggle user={user} />
             <ThemeToggle />
             <UserAvatar avatar={user.avatar} size={36} className="hidden sm:block" />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-bold">{user.username}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
             </div>
-            <Button variant="ghost" size="sm" onClick={logout} aria-label="Se déconnecter">
+            <Button variant="ghost" size="sm" onClick={logout} aria-label={translate(user.language, "logout")}>
               <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Quitter</span>
+              <span className="hidden sm:inline">{translate(user.language, "logout")}</span>
             </Button>
           </div>
         </header>
@@ -130,7 +154,7 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
             className="flex min-w-12 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400"
           >
             <Icon className="h-5 w-5" />
-            {label}
+            {translate(user.language, linkTranslationKeys[href] ?? "home")}
           </Link>
         ))}
       </nav>

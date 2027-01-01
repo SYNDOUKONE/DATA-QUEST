@@ -13,6 +13,10 @@ Chaque compte possède un avatar original persisté dans `users.avatar`. Aucun a
 
 Les avatars sont dessinés en SVG original dans `frontend/components/user-avatar.tsx`, sans image externe ni dépendance supplémentaire.
 
+## Langue
+
+Chaque compte possède une préférence `language` (`fr` par défaut ou `en`). `PATCH /api/profile/language` met à jour cette préférence. Le sélecteur FR/EN de la navigation et les APIs de learning retournent alors les intitulés et contenus traduits, avec repli sur le français.
+
 ## API
 
 `PATCH /api/profile/avatar` exige un jeton JWT et ne modifie que le compte courant. Les champs sont optionnels pour permettre une mise à jour partielle :

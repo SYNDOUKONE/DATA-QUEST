@@ -12,11 +12,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { learningApi } from "@/lib/learning-api";
+import { translate } from "@/lib/i18n";
 import type { SchoolWithPaths } from "@/types";
 
 export default function PathsPage() {
   const { user, token, loading: authLoading } = useAuth();
   const router = useRouter();
+  const language = user?.language;
   const [schools, setSchools] = useState<SchoolWithPaths[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,10 +45,10 @@ export default function PathsPage() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, language]);
 
   if (authLoading || !user) {
-    return <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950"><PageLoader label="Chargement de votre espace…" /></main>;
+    return <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950"><PageLoader label={translate(language, "loadingPaths")} /></main>;
   }
 
   return (
@@ -54,16 +56,16 @@ export default function PathsPage() {
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <Badge>Phase 2 · Learning Engine</Badge>
-          <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Choisissez votre école</h1>
+          <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{translate(language, "chooseSchool")}</h1>
           <p className="mt-3 max-w-2xl leading-7 text-slate-500 dark:text-slate-400">
-            Avancez leçon par leçon, validez vos exercices et suivez votre progression.
+            {translate(language, "chooseSchoolDescription")}
           </p>
         </div>
         <Map className="hidden h-10 w-10 text-brand-600 sm:block" />
       </section>
 
       <div className="mt-8">
-        {loading ? <PageLoader label="Chargement des écoles…" /> : error ? <PageError message={error} /> : (
+        {loading ? <PageLoader label={translate(language, "loadingPaths")} /> : error ? <PageError message={error} /> : (
           <div className="grid gap-5 lg:grid-cols-2">
             {schools.map((school) => (
               <Card key={school.id} className="overflow-hidden">

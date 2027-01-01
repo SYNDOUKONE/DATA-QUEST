@@ -1,8 +1,15 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.avatars import AvatarAccessory, AvatarColor, AvatarFace, AvatarStyle
+
+Language = Literal["fr", "en"]
+
+
+class LanguageUpdate(BaseModel):
+    language: Language
 
 
 class UserCreate(BaseModel):
@@ -38,6 +45,7 @@ class UserRead(BaseModel):
     username: str
     is_active: bool
     role: str
+    language: Language = "fr"
     avatar: AvatarRead = Field(default_factory=AvatarRead)
     created_at: datetime
 

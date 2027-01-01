@@ -1,3 +1,5 @@
+export type Language = "fr" | "en";
+
 export type AvatarStyle = "funny" | "serious" | "silly";
 export type AvatarFace = "smile" | "neutral" | "wink" | "surprised" | "sleepy" | "cool";
 export type AvatarColor = "violet" | "blue" | "green" | "orange" | "pink" | "red" | "cyan" | "yellow" | "slate";
@@ -16,6 +18,7 @@ export type User = {
   username: string;
   is_active: boolean;
   role: "student" | "instructor" | "administrator" | "super_admin";
+  language: Language;
   avatar?: Avatar;
   created_at: string;
 };
@@ -225,6 +228,8 @@ export type AIUsageTokens = {
 export type AIStatus = {
   configured: boolean;
   model: string;
+  key_source: "request";
+  language: Language;
 };
 
 export type AIQuotaInfo = {
@@ -259,6 +264,8 @@ export type GeneratedExercise = {
 
 export type ExerciseGenerationResponse = {
   exercises: GeneratedExercise[];
+  saved_exercise_ids: number[];
+  saved: boolean;
   usage: AIUsageTokens;
   quota: AIQuotaInfo;
 };

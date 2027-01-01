@@ -14,7 +14,7 @@ const API_URL = shouldUseApiProxy(configuredApiUrl) ? "/api" : (configuredApiUrl
 const ERROR_DETAILS: Record<string, string> = {
   "Code execution service is unavailable": "L’exécution de code est indisponible. Configurez un executor Docker isolé et activez CODE_EXECUTION_ENABLED=true.",
   "Code execution service is not configured": "L’exécution de code n’est pas configurée. Activez un executor Docker isolé côté serveur.",
-  "AI provider is not configured or unavailable": "QUESTY AI est indisponible. Vérifiez MISTRAL_API_KEY côté serveur et la connexion au provider Mistral.",
+  "AI provider is not configured or unavailable": "QUESTY AI nécessite votre propre clé Mistral. Saisissez-la dans le champ de clé personnelle ; elle ne sera pas enregistrée.",
   "AI provider returned an invalid response": "QUESTY AI a retourné une réponse invalide. Réessayez plus tard.",
   "AI usage quota exceeded": "Le quota d’utilisation IA est atteint. Réessayez plus tard.",
 };
@@ -23,6 +23,7 @@ type ApiOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   token?: string;
+  headers?: Record<string, string>;
 };
 
 export class ApiError extends Error {
@@ -33,7 +34,7 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = { "Content-Type": "application/json", ...options.headers };
   if (options.token) {
     headers.Authorization = `Bearer ${options.token}`;
   }

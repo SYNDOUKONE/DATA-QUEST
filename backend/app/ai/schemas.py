@@ -10,7 +10,8 @@ class TutorRequest(BaseModel):
 
 class ExerciseGenerationRequest(BaseModel):
     lesson_id: int
-    count: int = Field(default=1, ge=1, le=3)
+    count: int = Field(default=1, ge=1, le=5)
+    save: bool = True
 
 
 class AIUsageTokens(BaseModel):
@@ -51,5 +52,7 @@ class GeneratedExercise(BaseModel):
 
 class ExerciseGenerationResponse(BaseModel):
     exercises: list[GeneratedExercise]
+    saved_exercise_ids: list[int] = Field(default_factory=list)
+    saved: bool = False
     usage: AIUsageTokens
     quota: AIQuotaInfo

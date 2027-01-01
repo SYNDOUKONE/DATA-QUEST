@@ -59,7 +59,7 @@ Retourne les cours, modules et résumés de leçons avec leur état `completed`.
 
 `GET /learning/lessons/{id}`
 
-Retourne le contenu structuré et les exercices publics. `correct_answer` et `explanation` sont exclus avant soumission.
+Retourne le contenu structuré et les exercices publics. `correct_answer` et `explanation` sont exclus avant soumission. Chaque leçon seedée contient au moins cinq exercices et ses traductions `fr`/`en` sont choisies selon la préférence du compte.
 
 ### Soumission d’un exercice
 
@@ -100,12 +100,13 @@ Les niveaux sont Beginner, Explorer, Apprentice, Practitioner, Advanced, Expert 
 
 ## QUESTY AI — Phase 4
 
-- `POST /ai/tutor` avec `{"question": "...", "lesson_id": 1}` : réponse contextuelle et conversation persistée.
-- `POST /ai/hints/{exercise_id}` : indice pédagogique sans envoi de la correction au provider.
-- `POST /ai/exercises` avec `{"lesson_id": 1, "count": 2}` : génération JSON validée.
+- `POST /ai/tutor` avec `{"question": "...", "lesson_id": 1}` et l’en-tête `X-Mistral-API-Key` : réponse contextuelle et conversation persistée.
+- `POST /ai/hints/{exercise_id}` avec la même clé personnelle : indice pédagogique sans envoi de la correction au provider.
+- `POST /ai/exercises` avec `{"lesson_id": 1, "count": 2, "save": true}` et la même clé personnelle : génération JSON validée et enregistrement, réservé aux instructeurs/administrateurs (`403` pour un étudiant).
+- `GET /ai/status` : indique si la clé personnelle est présente dans la requête, sans exposer sa valeur.
 - `GET /ai/usage` : requêtes quotidiennes, tokens et limite par minute.
 
-En l’absence de `MISTRAL_API_KEY`, les endpoints de génération retournent `503`. Les quotas dépassés retournent `429`.
+En l’absence d’en-tête `X-Mistral-API-Key` valide, les endpoints de génération retournent `503`. La variable serveur `MISTRAL_API_KEY` n’est pas utilisée comme solution de repli pour ces endpoints. Les quotas dépassés retournent `429`.
 
 ## Freemium — Phase 5
 
@@ -141,8 +142,9 @@ Les annonces publiées sont publiques via `GET /announcements`; les apprenants p
 
 ## Profil et avatars
 
-- `GET /auth/me` : retourne le compte courant avec son avatar par défaut ou personnalisé.
+- `GET /auth/me` : retourne le compte courant avec son avatar et sa langue `fr` ou `en`.
 - `PATCH /profile/avatar` : met à jour partiellement le style, le visage, la couleur ou l’accessoire du compte authentifié.
+- `PATCH /profile/language` avec `{"language": "fr|en"}` : enregistre la préférence de langue du compte et localise le catalogue et les leçons.
 
 Voir [docs/profiles.md](profiles.md) pour les valeurs disponibles.
 

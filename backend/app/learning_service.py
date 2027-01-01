@@ -2,6 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.i18n import exercise_localization, language_for, lesson_localization, translated_field
 from app.learning_schemas import (
     CourseRead,
     ExercisePublic,
@@ -96,6 +97,7 @@ def award_xp(
 
 
 def list_schools(db: Session, user: User) -> list[SchoolWithPaths]:
+    language = language_for(user)
     schools = db.scalars(select(School).order_by(School.position, School.id)).all()
     paths = db.scalars(select(LearningPath).order_by(LearningPath.position, LearningPath.id)).all()
     lessons = db.scalars(
@@ -125,9 +127,9 @@ def list_schools(db: Session, user: User) -> list[SchoolWithPaths]:
                 LearningPathSummary(
                     id=path.id,
                     slug=path.slug,
-                    title=path.title,
-                    description=path.description,
-                    level=path.level,
+                    title=translated_field(path, language, "title"),
+                    description=translated_field(path, language, "description"),
+                    level=translated_field(path, language, "level"),
                     lesson_count=len(path_lessons),
                     completed_count=sum(lesson.id in completed for lesson in path_lessons),
                 )
@@ -136,8 +138,8 @@ def list_schools(db: Session, user: User) -> list[SchoolWithPaths]:
             SchoolWithPaths(
                 id=school.id,
                 slug=school.slug,
-                name=school.name,
-                description=school.description,
+                name=translated_field(school, language, "name"),
+                description=translated_field(school, language, "description"),
                 position=school.position,
                 learning_paths=path_summaries,
             )
@@ -146,6 +148,7 @@ def list_schools(db: Session, user: User) -> list[SchoolWithPaths]:
 
 
 def get_path_detail(db: Session, user: User, slug: str) -> LearningPathDetail | None:
+    language = language_for(user)
     path = db.scalar(
         select(LearningPath)
         .options(
@@ -178,14 +181,14 @@ def get_path_detail(db: Session, user: User, slug: str) -> LearningPathDetail | 
             modules.append(
                 ModuleRead(
                     id=module.id,
-                    title=module.title,
-                    description=module.description,
+                    title=translated_field(module, language, "title"),
+                    description=translated_field(module, language, "description"),
                     position=module.position,
                     lessons=[
                         LessonSummary(
                             id=lesson.id,
                             slug=lesson.slug,
-                            title=lesson.title,
+                            title=lesson_localization(lesson, language)[0],
                             position=lesson.position,
                             xp_reward=lesson.xp_reward,
                             completed=lesson.id in completed,
@@ -198,8 +201,8 @@ def get_path_detail(db: Session, user: User, slug: str) -> LearningPathDetail | 
             CourseRead(
                 id=course.id,
                 slug=course.slug,
-                title=course.title,
-                description=course.description,
+                title=translated_field(course, language, "title"),
+                description=translated_field(course, language, "description"),
                 position=course.position,
                 modules=modules,
             )
@@ -208,17 +211,30 @@ def get_path_detail(db: Session, user: User, slug: str) -> LearningPathDetail | 
     return LearningPathDetail(
         id=path.id,
         slug=path.slug,
-        title=path.title,
-        description=path.description,
-        level=path.level,
-        school_name=path.school.name,
+        title=translated_field(path, language, "title"),
+        description=translated_field(path, language, "description"),
+        level=translated_field(path, language, "level"),
+        school_name=translated_field(path.school, language, "name"),
         lesson_count=len(lessons),
         completed_count=sum(lesson.id in completed for lesson in lessons),
         courses=courses,
     )
 
 
+def _public_exercise(exercise: Exercise, language: str) -> ExercisePublic:
+    localized = exercise_localization(exercise, language)
+    return ExercisePublic(
+        id=exercise.id,
+        kind=exercise.kind,
+        prompt=localized["prompt"],
+        options=localized["options"],
+        position=exercise.position,
+        xp_reward=exercise.xp_reward,
+    )
+
+
 def get_lesson_detail(db: Session, user: User, lesson_id: int) -> LessonDetail | None:
+    language = language_for(user)
     lesson = db.scalar(
         select(Lesson)
         .options(selectinload(Lesson.exercises))
@@ -229,22 +245,16 @@ def get_lesson_detail(db: Session, user: User, lesson_id: int) -> LessonDetail |
     completed = db.scalar(
         select(UserProgress.id).where(UserProgress.user_id == user.id, UserProgress.lesson_id == lesson.id)
     ) is not None
+    title, content = lesson_localization(lesson, language)
     return LessonDetail(
         id=lesson.id,
         slug=lesson.slug,
-        title=lesson.title,
-        content=lesson.content,
+        title=title,
+        content=content,
         xp_reward=lesson.xp_reward,
         completed=completed,
         exercises=[
-            ExercisePublic(
-                id=exercise.id,
-                kind=exercise.kind,
-                prompt=exercise.prompt,
-                options=exercise.options,
-                position=exercise.position,
-                xp_reward=exercise.xp_reward,
-            )
+            _public_exercise(exercise, language)
             for exercise in sorted(lesson.exercises, key=lambda item: item.position)
         ],
     )
@@ -267,11 +277,14 @@ def lesson_exercises_validated(db: Session, user: User, lesson: Lesson) -> bool:
 
 
 def submit_exercise(db: Session, user: User, exercise_id: int, answer: str) -> ExerciseResult | None:
+    language = language_for(user)
     exercise = db.get(Exercise, exercise_id)
     if exercise is None:
         return None
 
-    is_correct = answer.strip().casefold() == str(exercise.correct_answer).strip().casefold()
+    localized = exercise_localization(exercise, language)
+    accepted_answers = {localized["correct_answer"].strip().casefold(), str(exercise.correct_answer).strip().casefold()}
+    is_correct = answer.strip().casefold() in accepted_answers
     db.add(
         ExerciseAttempt(
             user_id=user.id,
@@ -288,7 +301,7 @@ def submit_exercise(db: Session, user: User, exercise_id: int, answer: str) -> E
             exercise.xp_reward,
             "exercise",
             exercise.id,
-            f"Exercice réussi : {exercise.prompt[:80]}",
+            f"Exercice réussi : {localized['prompt'][:80]}",
         )
     db.commit()
     lesson_completion = None
@@ -297,8 +310,8 @@ def submit_exercise(db: Session, user: User, exercise_id: int, answer: str) -> E
     return ExerciseResult(
         exercise_id=exercise.id,
         is_correct=is_correct,
-        explanation=exercise.explanation,
-        correct_answer=str(exercise.correct_answer),
+        explanation=localized["explanation"],
+        correct_answer=localized["correct_answer"],
         xp_awarded=xp_awarded,
         total_xp=total_xp(db, user.id),
         lesson_completion=lesson_completion,
