@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from app.ai.deps import get_ai_provider
+from app.ai.deps import get_ai_provider, request_mistral_key
 from app.ai.provider import AIProvider, AIProviderError, AIProviderUnavailable, AIQuotaExceeded
 from app.ai.quotas import get_quota_info
 from app.ai.schemas import (
@@ -15,15 +15,22 @@ from app.ai.schemas import (
 from app.ai.service import AITutorService
 from app.config import mistral_key_configured, settings
 from app.database import get_db
-from app.deps import get_current_user
+from app.deps import get_current_user, require_content_manager
+from app.i18n import language_for
 from app.models import Lesson, User
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
 
 @router.get("/status")
-def ai_status(current_user: User = Depends(get_current_user)):
-    return {"configured": mistral_key_configured(settings.mistral_api_key), "model": settings.mistral_model}
+def ai_status(request: Request, current_user: User = Depends(get_current_user)):
+    api_key = request_mistral_key(request)
+    return {
+        "configured": mistral_key_configured(api_key),
+        "model": settings.mistral_model,
+        "key_source": "request",
+        "language": language_for(current_user),
+    }
 
 
 def handle_ai_error(error: AIProviderError) -> None:
@@ -69,11 +76,15 @@ async def hint(
 async def generate_exercises(
     payload: ExerciseGenerationRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_content_manager),
     provider: AIProvider = Depends(get_ai_provider),
 ):
     try:
-        result = await AITutorService(db, current_user, provider).generate_exercises(payload.lesson_id, payload.count)
+        result = await AITutorService(db, current_user, provider).generate_exercises(
+            payload.lesson_id,
+            payload.count,
+            payload.save,
+        )
     except AIProviderError as error:
         handle_ai_error(error)
     if result is None:

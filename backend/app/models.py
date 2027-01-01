@@ -22,6 +22,7 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     role: Mapped[str] = mapped_column(String(20), default="student", nullable=False)
+    language: Mapped[str] = mapped_column(String(2), default="fr", nullable=False)
     avatar: Mapped[dict] = mapped_column(JSON, nullable=False, default=default_avatar)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
@@ -40,6 +41,7 @@ class School(Base):
     slug: Mapped[str] = mapped_column(String(80), unique=True, index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    translations: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     learning_paths: Mapped[list[LearningPath]] = relationship(back_populates="school", cascade="all, delete-orphan")
@@ -54,6 +56,7 @@ class LearningPath(Base):
     title: Mapped[str] = mapped_column(String(180), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     level: Mapped[str] = mapped_column(String(40), default="Débutant", nullable=False)
+    translations: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     school: Mapped[School] = relationship(back_populates="learning_paths")
@@ -68,6 +71,7 @@ class Course(Base):
     slug: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
     title: Mapped[str] = mapped_column(String(180), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    translations: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     learning_path: Mapped[LearningPath] = relationship(back_populates="courses")
@@ -81,6 +85,7 @@ class Module(Base):
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
     title: Mapped[str] = mapped_column(String(180), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    translations: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     course: Mapped[Course] = relationship(back_populates="modules")
@@ -95,6 +100,7 @@ class Lesson(Base):
     slug: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
     title: Mapped[str] = mapped_column(String(180), nullable=False)
     content: Mapped[list[dict]] = mapped_column(JSON, nullable=False)
+    content_translations: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     xp_reward: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -114,6 +120,7 @@ class Exercise(Base):
     options: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     correct_answer: Mapped[str] = mapped_column(JSON, nullable=False)
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
+    translations: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     xp_reward: Mapped[int] = mapped_column(Integer, default=20, nullable=False)
 

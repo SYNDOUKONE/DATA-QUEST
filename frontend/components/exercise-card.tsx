@@ -4,10 +4,12 @@ import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { learningApi } from "@/lib/learning-api";
+import { translate } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { ExercisePublic, ExerciseResult, LessonCompleteResult } from "@/types";
 
@@ -20,6 +22,8 @@ export function ExerciseCard({
   token: string;
   onLessonCompleted?: (completion: LessonCompleteResult) => void;
 }) {
+  const { user } = useAuth();
+  const language = user?.language;
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -53,7 +57,7 @@ export function ExerciseCard({
     <Card>
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
-          <Badge>Exercice {exercise.position}</Badge>
+          <Badge>{translate(language, "exercise")} {exercise.position}</Badge>
           <span className="text-xs font-semibold text-brand-600 dark:text-brand-100">+{exercise.xp_reward} XP</span>
         </div>
         <CardTitle className="pt-2 leading-6">{exercise.prompt}</CardTitle>
@@ -86,7 +90,7 @@ export function ExerciseCard({
             <Input
               value={answer}
               onChange={(event) => updateAnswer(event.target.value)}
-              placeholder="Écrivez votre réponse"
+              placeholder={translate(language, "writeAnswer")}
               aria-label={`Réponse pour l’exercice ${exercise.position}`}
               required
             />
@@ -94,7 +98,7 @@ export function ExerciseCard({
           {error && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{error}</p>}
           <Button type="submit" disabled={!answer.trim() || submitting} className="self-start">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {submitting ? "Correction…" : "Valider ma réponse"}
+            {submitting ? translate(language, "correcting") : translate(language, "validateAnswer")}
           </Button>
         </form>
 
@@ -110,11 +114,11 @@ export function ExerciseCard({
           >
             <div className="flex items-center gap-2 font-bold">
               {result.is_correct ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
-              {result.is_correct ? "Bonne réponse !" : "Pas encore, réessayez."}
+              {result.is_correct ? translate(language, "goodAnswer") : translate(language, "tryAgain")}
             </div>
-            <p className="mt-2">Correction : <strong>{result.correct_answer}</strong></p>
+            <p className="mt-2">{translate(language, "correctAnswer")} : <strong>{result.correct_answer}</strong></p>
             <p className="mt-2 leading-6">{result.explanation}</p>
-            {result.xp_awarded > 0 && <p className="mt-2 font-bold">+{result.xp_awarded} XP gagnés</p>}
+            {result.xp_awarded > 0 && <p className="mt-2 font-bold">+{result.xp_awarded} {translate(language, "xpEarned")}</p>}
           </div>
         )}
       </CardContent>

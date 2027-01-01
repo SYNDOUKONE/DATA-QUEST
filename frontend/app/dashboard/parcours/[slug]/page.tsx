@@ -12,12 +12,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { learningApi } from "@/lib/learning-api";
+import { translate } from "@/lib/i18n";
 import type { LearningPathDetail } from "@/types";
 
 export default function PathDetailPage() {
   const params = useParams<{ slug: string }>();
   const { user, token, loading: authLoading } = useAuth();
   const router = useRouter();
+  const language = user?.language;
   const [path, setPath] = useState<LearningPathDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -44,10 +46,10 @@ export default function PathDetailPage() {
     return () => {
       active = false;
     };
-  }, [token, params.slug]);
+  }, [token, params.slug, language]);
 
   if (authLoading || !user) {
-    return <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950"><PageLoader label="Chargement de votre espace…" /></main>;
+    return <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950"><PageLoader label={translate(language, "loadingPath")} /></main>;
   }
 
   const percentage = path?.lesson_count ? Math.round((path.completed_count / path.lesson_count) * 100) : 0;
@@ -55,9 +57,9 @@ export default function PathDetailPage() {
   return (
     <AppShell user={user}>
       <Link href="/dashboard/parcours" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-100">
-        <ArrowLeft className="h-4 w-4" /> Toutes les écoles
+        <ArrowLeft className="h-4 w-4" /> {translate(language, "backToPaths")}
       </Link>
-      {loading ? <PageLoader label="Chargement du parcours…" /> : error ? <PageError message={error} /> : path ? (
+      {loading ? <PageLoader label={translate(language, "loadingPath")} /> : error ? <PageError message={error} /> : path ? (
         <>
           <section className="mt-6 rounded-4xl bg-brand-600 p-6 text-white shadow-soft sm:p-8">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
@@ -113,7 +115,7 @@ export default function PathDetailPage() {
                               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Leçon {lesson.position} · +{lesson.xp_reward} XP</p>
                             </div>
                             <span className="flex items-center gap-2 text-sm font-bold text-brand-600 dark:text-brand-100">
-                              {lesson.completed ? "Réviser" : "Commencer"}
+                              {lesson.completed ? translate(language, "review") : translate(language, "start")}
                               <Play className="h-4 w-4" />
                             </span>
                           </Link>

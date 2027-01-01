@@ -11,6 +11,8 @@
 | `is_active` | Boolean | Non nul, vrai par défaut |
 | `created_at` | DateTime timezone | Non nul |
 | `updated_at` | DateTime timezone | Non nul |
+| `role` | String(20) | Non nul : student, instructor, administrator ou super_admin |
+| `language` | String(2) | Non nul : `fr` ou `en`, français par défaut |
 | `avatar` | JSON | Non nul : style, visage, couleur et accessoire de l’avatar |
 
 ## Learning Engine
@@ -30,6 +32,12 @@ La migration `0002_learning_engine.py` ajoute les tables suivantes :
 | `xp_transactions` | Registre auditable des gains XP |
 
 `user_progress` possède la contrainte unique `(user_id, lesson_id)`. `xp_transactions` possède la contrainte unique `(user_id, source_type, source_id)`, qui empêche les rewards dupliqués pour une leçon ou un exercice.
+
+## Langues et traductions
+
+La migration `0011_language_and_translations.py` ajoute `users.language` et des colonnes JSON de traductions sur `schools`, `learning_paths`, `courses`, `modules`, `lessons` (`content_translations`) et `exercises` (`translations`). Les valeurs existantes sont initialisées à `fr` ou `{}` ; les contenus sans traduction utilisent automatiquement la version française.
+
+Le seed enrichit les 113 leçons avec cinq exercices bilingues sans supprimer les tentatives, la progression ou les exercices personnalisés.
 
 ## Gamification — Phase 3
 

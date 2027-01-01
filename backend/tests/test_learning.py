@@ -18,7 +18,7 @@ def first_lesson(client, headers):
 
 def validate_first_lesson(client, headers, lesson):
     completion = None
-    for exercise, answer in zip(lesson["exercises"], ["int", "Vrai"]):
+    for exercise, answer in zip(lesson["exercises"], ["int", "Vrai", "print()", "def", "Vrai"]):
         response = client.post(
             f"/api/learning/exercises/{exercise['id']}/submit",
             headers=headers,
@@ -41,7 +41,7 @@ def test_python_path_and_lesson_hide_corrections(client):
     path, lesson = first_lesson(client, headers)
     assert path["lesson_count"] == 16
     assert lesson["title"] == "Variables et types de données"
-    assert len(lesson["exercises"]) == 2
+    assert len(lesson["exercises"]) == 5
     assert all("correct_answer" not in exercise for exercise in lesson["exercises"])
     assert all("explanation" not in exercise for exercise in lesson["exercises"])
 
@@ -99,7 +99,7 @@ def test_lesson_completion_requires_all_exercises_and_is_idempotent(client):
     assert completion["completed"] is True
     assert completion["xp_awarded"] == 10
     assert completion["completed_lessons"] == 1
-    assert completion["total_xp"] == 50
+    assert completion["total_xp"] == 110
 
     repeated = client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
     assert repeated.status_code == 200
@@ -108,7 +108,7 @@ def test_lesson_completion_requires_all_exercises_and_is_idempotent(client):
 
     progress = client.get("/api/learning/progress", headers=headers)
     assert progress.status_code == 200
-    assert progress.json()["total_xp"] == 50
+    assert progress.json()["total_xp"] == 110
     assert progress.json()["completed_lessons"] == 1
     assert progress.json()["total_lessons"] == 113
     assert progress.json()["completion_rate"] == round(100 / 113, 1)

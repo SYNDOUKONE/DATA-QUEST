@@ -22,6 +22,7 @@ import type { GamificationSummary, ProgressSummary, SchoolWithPaths, Subscriptio
 export default function DashboardPage() {
   const { user, token, loading } = useAuth();
   const router = useRouter();
+  const language = user?.language;
   const [progress, setProgress] = useState<ProgressSummary | null>(null);
   const [schools, setSchools] = useState<SchoolWithPaths[]>([]);
   const [gamification, setGamification] = useState<GamificationSummary | null>(null);
@@ -58,7 +59,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, language]);
 
   if (loading) {
     return <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950"><PageLoader label="Chargement de votre espace…" /></main>;

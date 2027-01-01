@@ -12,9 +12,9 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Authentification : inscription, connexion, bcrypt et JWT.
 - Learning Engine : écoles, parcours, cours, modules, leçons, exercices, corrections et progression.
 - Gamification : niveaux, streaks avec fuseau horaire, hearts, gems, badges, défis quotidiens, amitiés et classements.
-- IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, quotas et suivi des tokens.
+- IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, quotas et clés personnelles fournies à chaque requête sans stockage.
 - Freemium : plans configurables, subscriptions, payments, quotas Premium, annulation et expiration.
-- Mobile/PWA : manifest installable, icônes, service worker, page offline et safe areas.
+- Mobile/PWA : manifest installable, icônes, service worker, page offline, page `/install` et guide Android/iOS.
 - Administration : rôles student/instructor/administrator/super_admin, RBAC, analytics, announcements, reports et audit.
 - Pratique : exécution Python/SQL dans des conteneurs isolés, projets avec review, examens notés et certificats vérifiables en PDF.
 - Production : en-têtes de sécurité, validation de configuration, health/readiness, métriques admin, images non root, CI et audits de dépendances.
@@ -33,7 +33,7 @@ Le catalogue PART 4 est défini dans `backend/app/catalog_data.py` :
 7. Generative AI
 8. MLOps & Cloud
 
-Chaque module dispose d’une leçon d’introduction et d’un quiz fonctionnel. Les trois premières leçons Python conservent des contenus détaillés avec plusieurs exercices.
+Chaque module dispose d’une leçon structurée et d’au moins **cinq exercices corrigés**, en français et en anglais. Les trois premières leçons Python conservent leurs contenus détaillés d’origine. La préférence de langue du compte est modifiable depuis la navigation.
 
 ## Structure
 
@@ -88,6 +88,10 @@ NEXT_PUBLIC_API_URL=/api API_PROXY_TARGET=http://127.0.0.1:8000/api \
   npm run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
+## Installation sur téléphone
+
+Après un déploiement HTTPS accessible depuis votre téléphone, ouvrez `/install` ou consultez [docs/mobile-install.md](docs/mobile-install.md) pour les instructions Android/Chrome et iPhone/Safari.
+
 ## Tests et vérifications
 
 ```bash
@@ -102,7 +106,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Les tests couvrent l’authentification, les avatars et leur personnalisation, le catalogue complet PART 4, les leçons, les quiz, la progression, les XP idempotents, la gamification, la pratique, les certificats, les en-têtes de sécurité, la readiness et les métriques admin. La CI exécute aussi les migrations et les audits Python/npm.
+Les tests couvrent l’authentification, les avatars, la préférence de langue, les 113 leçons avec au moins cinq exercices bilingues, la génération IA réservée aux contenus et l’absence de clé serveur partagée, le catalogue complet PART 4, les leçons, les quiz, la progression, les XP idempotents, la gamification, la pratique, les certificats, les en-têtes de sécurité, la readiness et les métriques admin. La CI exécute aussi les migrations et les audits Python/npm.
 
 ## API principale
 
@@ -112,6 +116,7 @@ Les tests couvrent l’authentification, les avatars et leur personnalisation, l
 | POST | `/api/auth/login` | Obtenir un jeton JWT |
 | GET | `/api/auth/me` | Profil utilisateur et avatar |
 | PATCH | `/api/profile/avatar` | Personnaliser son avatar |
+| PATCH | `/api/profile/language` | Choisir la langue française ou anglaise du compte |
 | GET | `/api/learning/schools` | Lister les 8 écoles et parcours |
 | GET | `/api/learning/paths/{slug}` | Lire un parcours et ses modules |
 | GET | `/api/learning/lessons/{id}` | Lire une leçon sans corrections |
@@ -125,10 +130,10 @@ Les tests couvrent l’authentification, les avatars et leur personnalisation, l
 | POST | `/api/gamification/friends/{username}` | Ajouter un ami |
 | PATCH | `/api/gamification/timezone` | Changer le fuseau des streaks |
 | PATCH | `/api/gamification/privacy` | Contrôler la visibilité au classement |
-| GET | `/api/ai/status` | Vérifier si le provider IA est configuré, sans exposer la clé |
-| POST | `/api/ai/tutor` | Discuter avec QUESTY AI |
+| GET | `/api/ai/status` | Vérifier si votre clé personnelle est présente dans la requête, sans l’exposer |
+| POST | `/api/ai/tutor` | Discuter avec QUESTY AI avec votre propre clé Mistral |
 | POST | `/api/ai/hints/{id}` | Obtenir un indice sans réponse directe |
-| POST | `/api/ai/exercises` | Générer des exercices JSON validés |
+| POST | `/api/ai/exercises` | Générer et enregistrer des exercices JSON validés (instructeur/admin) |
 | GET | `/api/ai/usage` | Consulter les quotas et la consommation IA |
 | GET | `/api/subscriptions/plans` | Lister les formules Free et Premium |
 | GET | `/api/subscriptions/status` | Statut d’abonnement et historique |
@@ -170,4 +175,4 @@ Pour créer ou réinitialiser un super-administrateur sans partager de credentia
 
 ## Sécurité
 
-Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. En production, un JWT secret long et des CORS explicites sont obligatoires. L’exécution de code étudiant est désactivée par défaut et exige un executor Docker isolé ; les paiements et les appels Mistral restent indisponibles tant que leurs providers ne sont pas configurés. Voir [docs/production.md](docs/production.md).
+Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. En production, un JWT secret long et des CORS explicites sont obligatoires. L’exécution de code étudiant est désactivée par défaut et exige un executor Docker isolé ; les paiements restent indisponibles tant que leur provider n’est pas configuré. Les appels Mistral utilisent la propre clé de chaque utilisateur dans `X-Mistral-API-Key`, jamais une clé serveur partagée. Voir [docs/production.md](docs/production.md).
