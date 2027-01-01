@@ -68,13 +68,13 @@ export default function LessonPage() {
 
       {loading ? <PageLoader label={translate(language, "loadingLesson")} /> : error && !lesson ? <PageError message={error} /> : lesson ? (
         <div className="mx-auto mt-6 max-w-4xl">
-          <section className="rounded-4xl bg-brand-600 p-6 text-white shadow-soft sm:p-8">
+          <section className="rounded-4xl bg-brand-600 p-4 text-white shadow-soft sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <Badge className="bg-white/20 text-white">Python Academy</Badge>
               <Badge className="bg-white/20 text-white">+{lesson.xp_reward} XP à la completion</Badge>
               {lesson.completed && <Badge className="bg-green-400 text-green-950">{translate(language, "completed")}</Badge>}
             </div>
-            <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{lesson.title}</h1>
+            <h1 className="mt-4 break-words text-2xl font-black tracking-tight sm:text-4xl">{lesson.title}</h1>
             <p className="mt-3 leading-7 text-brand-100">Lisez la leçon puis réussissez tous les exercices pour la valider automatiquement. En cas d’erreur, corrigez votre réponse et réessayez.</p>
           </section>
 
@@ -94,7 +94,7 @@ export default function LessonPage() {
                       <div className="border-b border-slate-800 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-400">
                         {block.language ?? "code"}
                       </div>
-                      <pre className="overflow-x-auto p-5 text-sm leading-7"><code>{block.text}</code></pre>
+                      <pre className="max-w-full overflow-x-auto p-4 text-xs leading-6 sm:p-5 sm:text-sm sm:leading-7"><code>{block.text}</code></pre>
                     </div>
                   );
                 }
@@ -104,7 +104,7 @@ export default function LessonPage() {
           </Card>
 
           <section className="mt-10">
-            <div className="flex items-end justify-between gap-4">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
               <div>
                 <p className="text-sm font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-100">À vous de jouer</p>
                 <h2 className="mt-2 text-2xl font-black tracking-tight">{translate(language, "interactiveExercises")}</h2>
@@ -119,7 +119,7 @@ export default function LessonPage() {
           </section>
 
           <Card className="mt-8 border-brand-200 bg-brand-50 dark:border-brand-900 dark:bg-slate-900">
-            <CardContent className="flex items-start gap-3 p-6">
+            <CardContent className="flex items-start gap-3 p-4 sm:p-6">
               {lesson.completed ? (
                 <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-green-600" />
               ) : (

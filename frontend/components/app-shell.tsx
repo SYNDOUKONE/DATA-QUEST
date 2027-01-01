@@ -115,15 +115,15 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/90 px-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 sm:h-20 sm:px-6 lg:px-8">
           <Link href="/dashboard" className="lg:hidden" aria-label="DATA QUEST — Accueil">
-            <Logo />
+            <Logo compact />
           </Link>
           <div className="hidden items-center gap-2 lg:flex">
             <BarChart3 className="h-5 w-5 text-brand-600" />
             <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">{translate(user.language, "workspace")}</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Link href="/install" aria-label="Installer DATA QUEST sur votre téléphone" className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-800">
               <Smartphone className="h-5 w-5" />
             </Link>
@@ -140,21 +140,22 @@ export function AppShell({ children, user }: { children: ReactNode; user: User }
             </Button>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-4 pb-32 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</main>
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-slate-200 bg-white px-2 py-2 pb-[env(safe-area-inset-bottom)] dark:border-slate-800 dark:bg-slate-900 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 items-center border-t border-slate-200 bg-white px-1 py-2 pb-[env(safe-area-inset-bottom)] dark:border-slate-800 dark:bg-slate-900 lg:hidden"
         aria-label="Navigation mobile"
       >
         {mobileLinks.map(({ href, label, icon: Icon }) => (
           <Link
             key={label}
             href={href}
-            className="flex min-w-12 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400"
+            aria-label={translate(user.language, linkTranslationKeys[href] ?? "home")}
+            className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 py-2 text-[9px] font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400 sm:text-[10px]"
           >
-            <Icon className="h-5 w-5" />
-            {translate(user.language, linkTranslationKeys[href] ?? "home")}
+            <Icon className="h-5 w-5 shrink-0" />
+            <span className="max-w-full truncate">{translate(user.language, linkTranslationKeys[href] ?? "home")}</span>
           </Link>
         ))}
       </nav>

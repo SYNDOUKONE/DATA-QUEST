@@ -37,7 +37,10 @@ def read_lesson(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    lesson = learning_service.get_lesson_detail(db, current_user, lesson_id)
+    try:
+        lesson = learning_service.get_lesson_detail(db, current_user, lesson_id)
+    except learning_service.LessonLocked as error:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error
     if lesson is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
     return lesson
@@ -50,7 +53,10 @@ def submit_exercise(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    result = learning_service.submit_exercise(db, current_user, exercise_id, payload.answer)
+    try:
+        result = learning_service.submit_exercise(db, current_user, exercise_id, payload.answer)
+    except learning_service.LessonLocked as error:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exercise not found")
     gamification_service.record_activity(db, current_user, incorrect=not result.is_correct)
@@ -65,6 +71,8 @@ def complete_lesson(
 ):
     try:
         result = learning_service.complete_lesson(db, current_user, lesson_id)
+    except learning_service.LessonLocked as error:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error)) from error
     except learning_service.LessonCompletionNotReady as error:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
     if result is None:

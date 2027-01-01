@@ -53,13 +53,13 @@ Retourne les écoles avec leurs paths, le nombre de leçons et le nombre de leç
 
 `GET /learning/paths/python-fondamentaux`
 
-Retourne les cours, modules et résumés de leçons avec leur état `completed`. Les corrections ne sont pas incluses.
+Retourne les cours, modules et résumés de leçons avec leur état `completed`, `is_unlocked` et `locked_reason`. Les corrections ne sont pas incluses. Dans chaque cours, les leçons sont ordonnées par module puis par position ; une leçon non terminée reste verrouillée jusqu’à la completion de la leçon précédente. Les leçons déjà terminées restent consultables.
 
 ### Leçon
 
 `GET /learning/lessons/{id}`
 
-Retourne le contenu structuré et les exercices publics. `correct_answer` et `explanation` sont exclus avant soumission. Chaque leçon seedée contient au moins cinq exercices et ses traductions `fr`/`en` sont choisies selon la préférence du compte.
+Retourne le contenu structuré et les exercices publics si la leçon est débloquée. `correct_answer` et `explanation` sont exclus avant soumission. Chaque leçon seedée contient au moins cinq exercices et ses traductions `fr`/`en` sont choisies selon la préférence du compte. Une lecture directe d’une leçon verrouillée retourne `403`.
 
 ### Soumission d’un exercice
 
@@ -69,13 +69,13 @@ Retourne le contenu structuré et les exercices publics. `correct_answer` et `ex
 {"answer": "int"}
 ```
 
-La réponse contient `is_correct`, la correction, l’explication, les XP éventuellement attribués et le nouveau total XP. Une bonne réponse ne rapporte des XP qu’une seule fois. Quand tous les exercices de la leçon sont réussis, `lesson_completion` contient aussi le résultat de la validation automatique.
+La réponse contient `is_correct`, la correction, l’explication, les XP éventuellement attribués et le nouveau total XP. Une bonne réponse ne rapporte des XP qu’une seule fois. Quand tous les exercices de la leçon sont réussis, `lesson_completion` contient aussi le résultat de la validation automatique. Une soumission sur une leçon verrouillée retourne `403`.
 
 ### Completion d’une leçon
 
 `POST /learning/lessons/{id}/complete`
 
-Crée la progression si tous les exercices sont réussis et attribue les XP de leçon une seule fois. Sans validation complète des exercices, l’API retourne `409`. La dernière bonne réponse appelle cette validation automatiquement ; les appels répétés restent idempotents.
+Crée la progression si tous les exercices sont réussis et attribue les XP de leçon une seule fois. Sans validation complète des exercices, l’API retourne `409`. Si la leçon précédente n’est pas terminée, la completion retourne `403`. La dernière bonne réponse appelle cette validation automatiquement ; les appels répétés restent idempotents.
 
 ### Progression
 

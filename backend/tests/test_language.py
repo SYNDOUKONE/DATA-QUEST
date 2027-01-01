@@ -1,4 +1,4 @@
-from tests.test_learning import auth_headers
+from tests.test_learning import auth_headers, mark_lessons_completed
 
 
 def test_language_preference_localizes_catalog_and_lesson(client):
@@ -20,6 +20,12 @@ def test_language_preference_localizes_catalog_and_lesson(client):
     assert english_lesson["title"] == "Variables and data types"
     assert english_lesson["exercises"][0]["prompt"] == "What Python type does the variable `age = 20` have?"
 
+    mark_lessons_completed(
+        lesson["id"]
+        for course in english_path["courses"]
+        for module in course["modules"]
+        for lesson in module["lessons"]
+    )
     lists_module = english_path["courses"][0]["modules"][2]
     lists_lesson_id = lists_module["lessons"][0]["id"]
     lists_lesson = client.get(f"/api/learning/lessons/{lists_lesson_id}", headers=headers).json()

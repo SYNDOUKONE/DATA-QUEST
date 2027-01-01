@@ -38,7 +38,7 @@ export function LanguageToggle({ user }: { user: User }) {
           aria-pressed={currentLanguage === language}
           onClick={() => { void changeLanguage(language); }}
           className={cn(
-            "rounded-lg px-2 py-1 text-xs font-black uppercase transition",
+            "rounded-lg px-1.5 py-1 text-xs font-black uppercase transition sm:px-2",
             currentLanguage === language ? "bg-brand-600 text-white" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800",
           )}
         >

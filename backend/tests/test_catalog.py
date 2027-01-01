@@ -5,7 +5,7 @@ from app.database import SessionLocal
 from app.models import Exercise, Lesson
 from app.module_examples import MODULE_EXAMPLES
 from app.seed import seed_database
-from tests.test_learning import auth_headers
+from tests.test_learning import auth_headers, mark_lessons_completed
 
 
 def test_complete_part4_catalog_is_published(client):
@@ -20,6 +20,12 @@ def test_complete_part4_catalog_is_published(client):
         path_response = client.get(f"/api/learning/paths/{spec['path_slug']}", headers=headers)
         assert path_response.status_code == 200
         path = path_response.json()
+        mark_lessons_completed(
+            lesson["id"]
+            for course in path["courses"]
+            for module in course["modules"]
+            for lesson in module["lessons"]
+        )
         modules = [module for course in path["courses"] for module in course["modules"]]
         assert [module["title"] for module in modules] == spec["modules"]
         assert path["lesson_count"] == len(spec["modules"])

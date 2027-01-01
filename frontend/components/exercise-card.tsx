@@ -56,7 +56,7 @@ export function ExerciseCard({
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <Badge>{translate(language, "exercise")} {exercise.position}</Badge>
           <span className="text-xs font-semibold text-brand-600 dark:text-brand-100">+{exercise.xp_reward} XP</span>
         </div>
@@ -70,7 +70,7 @@ export function ExerciseCard({
                 <label
                   key={option}
                   className={cn(
-                    "flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm transition hover:border-brand-500 dark:border-slate-700",
+                    "flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm transition hover:border-brand-500 dark:border-slate-700",
                     answer === option && "border-brand-600 bg-brand-50 dark:bg-brand-900",
                   )}
                 >
@@ -80,9 +80,9 @@ export function ExerciseCard({
                     value={option}
                     checked={answer === option}
                     onChange={(event) => updateAnswer(event.target.value)}
-                    className="h-4 w-4 accent-brand-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
                   />
-                  {option}
+                  <span className="min-w-0 break-words">{option}</span>
                 </label>
               ))}
             </div>
@@ -96,7 +96,7 @@ export function ExerciseCard({
             />
           )}
           {error && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{error}</p>}
-          <Button type="submit" disabled={!answer.trim() || submitting} className="self-start">
+          <Button type="submit" disabled={!answer.trim() || submitting} className="w-full self-stretch sm:w-auto sm:self-start">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {submitting ? translate(language, "correcting") : translate(language, "validateAnswer")}
           </Button>

@@ -1,3 +1,9 @@
+from sqlalchemy import select
+
+from app.database import SessionLocal
+from app.models import Exercise, User, UserProgress
+
+
 def auth_headers(client):
     client.post(
         "/api/auth/register",
@@ -14,6 +20,19 @@ def first_lesson(client, headers):
     path = client.get("/api/learning/paths/python-fondamentaux", headers=headers).json()
     lesson = path["courses"][0]["modules"][0]["lessons"][0]
     return path, client.get(f"/api/learning/lessons/{lesson['id']}", headers=headers).json()
+
+
+def mark_lessons_completed(lesson_ids):
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == "python@example.com"))
+        completed = set(
+            db.scalars(select(UserProgress.lesson_id).where(UserProgress.user_id == user.id)).all()
+        )
+        db.add_all(
+            UserProgress(user_id=user.id, lesson_id=lesson_id, score=100)
+            for lesson_id in set(lesson_ids) - completed
+        )
+        db.commit()
 
 
 def validate_first_lesson(client, headers, lesson):
@@ -112,6 +131,39 @@ def test_lesson_completion_requires_all_exercises_and_is_idempotent(client):
     assert progress.json()["completed_lessons"] == 1
     assert progress.json()["total_lessons"] == 113
     assert progress.json()["completion_rate"] == round(100 / 113, 1)
+
+
+def test_next_lesson_stays_locked_until_previous_is_completed(client):
+    headers = auth_headers(client)
+    path = client.get("/api/learning/paths/python-fondamentaux", headers=headers).json()
+    course = path["courses"][0]
+    lessons = [lesson for module in course["modules"] for lesson in module["lessons"]]
+    first, second = lessons[:2]
+
+    assert first["is_unlocked"] is True
+    assert second["is_unlocked"] is False
+    assert second["locked_reason"]
+    assert client.get(f"/api/learning/lessons/{second['id']}", headers=headers).status_code == 403
+
+    with SessionLocal() as db:
+        locked_exercise = db.scalar(select(Exercise).where(Exercise.lesson_id == second["id"]))
+        locked_exercise_id = locked_exercise.id
+    assert client.post(
+        f"/api/learning/exercises/{locked_exercise_id}/submit",
+        headers=headers,
+        json={"answer": "locked"},
+    ).status_code == 403
+    assert client.post(f"/api/learning/lessons/{second['id']}/complete", headers=headers).status_code == 403
+
+    first_detail = client.get(f"/api/learning/lessons/{first['id']}", headers=headers).json()
+    validate_first_lesson(client, headers, first_detail)
+
+    updated_path = client.get("/api/learning/paths/python-fondamentaux", headers=headers).json()
+    updated_course = updated_path["courses"][0]
+    updated_lessons = [lesson for module in updated_course["modules"] for lesson in module["lessons"]]
+    assert updated_lessons[1]["is_unlocked"] is True
+    assert updated_lessons[1]["locked_reason"] is None
+    assert client.get(f"/api/learning/lessons/{second['id']}", headers=headers).status_code == 200
 
 
 def test_learning_endpoints_require_authentication(client):

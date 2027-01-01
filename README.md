@@ -33,7 +33,7 @@ Le catalogue PART 4 est défini dans `backend/app/catalog_data.py` :
 7. Generative AI
 8. MLOps & Cloud
 
-Chaque module dispose d’une leçon structurée et d’au moins **cinq exercices corrigés**, en français et en anglais. Les trois premières leçons Python conservent leurs contenus détaillés d’origine. La préférence de langue du compte est modifiable depuis la navigation.
+Chaque module dispose d’une leçon structurée et d’au moins **cinq exercices corrigés**, en français et en anglais. Les trois premières leçons Python conservent leurs contenus détaillés d’origine. La préférence de langue du compte est modifiable depuis la navigation. Dans chaque cours, une leçon non terminée reste verrouillée jusqu’à la validation de la leçon précédente ; l’interface et l’API appliquent cette règle. La navigation, les leçons et les exercices sont adaptés aux petits écrans mobiles.
 
 ## Structure
 
