@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,6 +7,16 @@ class Settings(BaseSettings):
     api_version: str = "0.8.0"
     environment: str = "development"
     database_url: str = "postgresql+psycopg://dataquest:dataquest@localhost:5432/dataquest"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        if isinstance(value, str):
+            if value.startswith("postgres://"):
+                return value.replace("postgres://", "postgresql+psycopg://", 1)
+            if value.startswith("postgresql://"):
+                return value.replace("postgresql://", "postgresql+psycopg://", 1)
+        return value
     redis_url: str = "redis://localhost:6379/0"
     redis_required: bool = False
     jwt_secret_key: str
