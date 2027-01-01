@@ -70,6 +70,8 @@ export type LessonSummary = {
   position: number;
   xp_reward: number;
   completed: boolean;
+  is_unlocked: boolean;
+  locked_reason: string | null;
 };
 
 export type ModuleRead = {

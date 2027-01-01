@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, Circle, Play } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Lock, Play } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -61,11 +61,11 @@ export default function PathDetailPage() {
       </Link>
       {loading ? <PageLoader label={translate(language, "loadingPath")} /> : error ? <PageError message={error} /> : path ? (
         <>
-          <section className="mt-6 rounded-4xl bg-brand-600 p-6 text-white shadow-soft sm:p-8">
+          <section className="mt-6 rounded-4xl bg-brand-600 p-4 text-white shadow-soft sm:p-8">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div>
                 <Badge className="bg-white/20 text-white">{path.school_name} · {path.level}</Badge>
-                <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{path.title}</h1>
+                <h1 className="mt-4 break-words text-2xl font-black tracking-tight sm:text-4xl">{path.title}</h1>
                 <p className="mt-3 max-w-2xl leading-7 text-brand-100">{path.description}</p>
               </div>
               <div className="w-full max-w-xs rounded-3xl bg-white/10 p-5">
@@ -88,38 +88,59 @@ export default function PathDetailPage() {
                 </CardHeader>
                 <CardContent className="flex flex-col gap-6">
                   {course.modules.map((module) => (
-                    <section key={module.id} className="rounded-3xl bg-slate-50 p-5 dark:bg-slate-800/60">
+                    <section key={module.id} className="rounded-3xl bg-slate-50 p-4 dark:bg-slate-800/60 sm:p-5">
                       <div className="flex items-start gap-3">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-100 font-black text-brand-700 dark:bg-brand-900 dark:text-brand-100">
                           {module.position}
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <h2 className="text-lg font-black">{module.title}</h2>
                           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{module.description}</p>
                         </div>
                       </div>
                       <div className="mt-5 grid gap-3">
-                        {module.lessons.map((lesson) => (
-                          <Link
-                            key={lesson.id}
-                            href={`/dashboard/lecons/${lesson.id}`}
-                            className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-500 dark:border-slate-700 dark:bg-slate-900"
-                          >
-                            {lesson.completed ? (
-                              <CheckCircle2 className="h-6 w-6 shrink-0 text-green-500" />
-                            ) : (
+                        {module.lessons.map((lesson) => {
+                          const unlocked = lesson.is_unlocked !== false;
+                          const content = (
+                            <>
+                              {!unlocked ? (
+                                <Lock className="h-6 w-6 shrink-0 text-slate-400" />
+                              ) : lesson.completed ? (
+                                <CheckCircle2 className="h-6 w-6 shrink-0 text-green-500" />
+                              ) : (
                                 <Circle className="h-6 w-6 shrink-0 text-slate-300" />
-                            )}
-                            <div className="flex-1">
-                              <p className="font-bold group-hover:text-brand-600">{lesson.title}</p>
-                              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Leçon {lesson.position} · +{lesson.xp_reward} XP</p>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <p className={`font-bold ${unlocked ? "group-hover:text-brand-600" : ""}`}>{lesson.title}</p>
+                                <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                  {!unlocked
+                                    ? language === "en"
+                                      ? "Complete the previous lesson to unlock this lesson."
+                                      : "Terminez la leçon précédente pour débloquer cette leçon."
+                                    : `Leçon ${lesson.position} · +${lesson.xp_reward} XP`}
+                                </p>
+                              </div>
+                              <span className={`flex w-full items-center justify-between gap-2 text-sm font-bold sm:w-auto sm:justify-end ${unlocked ? "text-brand-600 dark:text-brand-100" : "text-slate-500"}`}>
+                                <span>
+                                  {!unlocked
+                                    ? language === "en" ? "Locked" : "Verrouillée"
+                                    : lesson.completed ? translate(language, "review") : translate(language, "start")}
+                                </span>
+                                {unlocked && <Play className="h-4 w-4" />}
+                              </span>
+                            </>
+                          );
+                          const className = `group flex flex-col items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition dark:border-slate-700 dark:bg-slate-900 sm:flex-row sm:items-center sm:gap-4 ${unlocked ? "hover:border-brand-500" : "cursor-not-allowed opacity-70"}`;
+                          return unlocked ? (
+                            <Link key={lesson.id} href={`/dashboard/lecons/${lesson.id}`} className={className}>
+                              {content}
+                            </Link>
+                          ) : (
+                            <div key={lesson.id} aria-disabled="true" className={className}>
+                              {content}
                             </div>
-                            <span className="flex items-center gap-2 text-sm font-bold text-brand-600 dark:text-brand-100">
-                              {lesson.completed ? translate(language, "review") : translate(language, "start")}
-                              <Play className="h-4 w-4" />
-                            </span>
-                          </Link>
-                        ))}
+                          );
+                        })}
                       </div>
                     </section>
                   ))}

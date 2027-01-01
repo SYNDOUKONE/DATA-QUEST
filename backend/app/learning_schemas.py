@@ -44,6 +44,8 @@ class LessonSummary(BaseModel):
     position: int
     xp_reward: int
     completed: bool
+    is_unlocked: bool = True
+    locked_reason: str | None = None
 
 
 class ModuleRead(BaseModel):

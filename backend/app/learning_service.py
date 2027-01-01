@@ -34,6 +34,13 @@ class LessonCompletionNotReady(Exception):
     pass
 
 
+class LessonLocked(Exception):
+    pass
+
+
+LESSON_LOCKED_MESSAGE = "Complete the previous lesson before accessing this lesson"
+
+
 def total_xp(db: Session, user_id: int) -> int:
     return db.scalar(
         select(func.coalesce(func.sum(XPTransaction.amount), 0)).where(XPTransaction.user_id == user_id)
@@ -42,6 +49,37 @@ def total_xp(db: Session, user_id: int) -> int:
 
 def completed_lesson_ids(db: Session, user_id: int) -> set[int]:
     return set(db.scalars(select(UserProgress.lesson_id).where(UserProgress.user_id == user_id)).all())
+
+
+def lesson_access_map(lessons: list[Lesson], completed: set[int]) -> dict[int, bool]:
+    access: dict[int, bool] = {}
+    previous_id: int | None = None
+    for lesson in lessons:
+        access[lesson.id] = lesson.id in completed or previous_id is None or previous_id in completed
+        previous_id = lesson.id
+    return access
+
+
+def _course_lessons(db: Session, course_id: int) -> list[Lesson]:
+    return db.scalars(
+        select(Lesson)
+        .join(Module, Lesson.module_id == Module.id)
+        .where(Module.course_id == course_id, Lesson.is_published.is_(True))
+        .order_by(Module.position, Module.id, Lesson.position, Lesson.id)
+    ).all()
+
+
+def lesson_is_unlocked(db: Session, user: User, lesson: Lesson) -> bool:
+    course_id = db.scalar(select(Module.course_id).where(Module.id == lesson.module_id))
+    if course_id is None:
+        return True
+    access = lesson_access_map(_course_lessons(db, course_id), completed_lesson_ids(db, user.id))
+    return access.get(lesson.id, True)
+
+
+def ensure_lesson_unlocked(db: Session, user: User, lesson: Lesson) -> None:
+    if not lesson_is_unlocked(db, user, lesson):
+        raise LessonLocked(LESSON_LOCKED_MESSAGE)
 
 
 def module_is_completed(db: Session, user: User, module: Module) -> bool:
@@ -170,6 +208,17 @@ def get_path_detail(db: Session, user: User, slug: str) -> LearningPathDetail | 
         if lesson.is_published
     ]
     completed = completed_lesson_ids(db, user.id)
+    access_by_lesson: dict[int, bool] = {}
+    for course in path.courses:
+        ordered_lessons = [
+            lesson
+            for module in sorted(course.modules, key=lambda item: (item.position, item.id))
+            for lesson in sorted(
+                (lesson for lesson in module.lessons if lesson.is_published),
+                key=lambda item: (item.position, item.id),
+            )
+        ]
+        access_by_lesson.update(lesson_access_map(ordered_lessons, completed))
     courses = []
     for course in sorted(path.courses, key=lambda item: item.position):
         modules = []
@@ -192,6 +241,12 @@ def get_path_detail(db: Session, user: User, slug: str) -> LearningPathDetail | 
                             position=lesson.position,
                             xp_reward=lesson.xp_reward,
                             completed=lesson.id in completed,
+                            is_unlocked=access_by_lesson.get(lesson.id, True),
+                            locked_reason=(
+                                None
+                                if access_by_lesson.get(lesson.id, True)
+                                else LESSON_LOCKED_MESSAGE
+                            ),
                         )
                         for lesson in module_lessons
                     ],
@@ -242,6 +297,7 @@ def get_lesson_detail(db: Session, user: User, lesson_id: int) -> LessonDetail |
     )
     if lesson is None:
         return None
+    ensure_lesson_unlocked(db, user, lesson)
     completed = db.scalar(
         select(UserProgress.id).where(UserProgress.user_id == user.id, UserProgress.lesson_id == lesson.id)
     ) is not None
@@ -281,6 +337,7 @@ def submit_exercise(db: Session, user: User, exercise_id: int, answer: str) -> E
     exercise = db.get(Exercise, exercise_id)
     if exercise is None:
         return None
+    ensure_lesson_unlocked(db, user, exercise.lesson)
 
     localized = exercise_localization(exercise, language)
     accepted_answers = {localized["correct_answer"].strip().casefold(), str(exercise.correct_answer).strip().casefold()}
@@ -322,6 +379,7 @@ def complete_lesson(db: Session, user: User, lesson_id: int) -> LessonCompleteRe
     lesson = db.scalar(select(Lesson).where(Lesson.id == lesson_id, Lesson.is_published.is_(True)))
     if lesson is None:
         return None
+    ensure_lesson_unlocked(db, user, lesson)
     if not lesson_exercises_validated(db, user, lesson):
         raise LessonCompletionNotReady("All exercises must be correct before completing the lesson")
 
