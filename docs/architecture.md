@@ -37,7 +37,7 @@ PostgreSQL            Redis
 - `app/catalog_data.py` : définition des 8 écoles et de leurs 113 modules PART 4.
 - `app/seed.py` et `app/gamification_seed.py` : catalogue, badges et défis idempotents.
 - `app/learning_service.py` : corrections, progression et rewards XP.
-- `app/gamification_service.py` : niveaux, streaks, hearts, gems, badges, défis et classements.
+- `app/gamification_service.py` : niveaux, streaks, hearts, gems, badges, défis, demandes d’amis avec acceptation et classements avec avatars.
 - `app/ai/` : provider Mistral, service QUESTY, prompts, quotas et schémas.
 - `app/payments/` et `app/subscription_service.py` : provider de paiement abstrait et workflows freemium.
 - `app/admin_service.py` et `app/routers/admin.py` : RBAC, analytics, announcements, reports, audit et review des projets.

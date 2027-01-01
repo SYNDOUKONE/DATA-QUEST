@@ -69,11 +69,37 @@ def test_friends_leaderboard_contains_friend(client):
     )
     friend_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
 
-    added = client.post("/api/gamification/friends/python_learner", headers=friend_headers)
-    assert added.status_code == 200
+    requested = client.post("/api/gamification/friends/python_learner", headers=friend_headers)
+    assert requested.status_code == 200
+    assert requested.json()["status"] == "pending"
+    assert requested.json()["direction"] == "outgoing"
+    assert requested.json()["added"] is False
+
+    pending = client.get("/api/gamification/leaderboards?period=friends", headers=friend_headers)
+    assert pending.status_code == 200
+    assert {entry["username"] for entry in pending.json()["entries"]} == {"friend"}
+
+    incoming = client.get("/api/gamification/friends", headers=headers)
+    assert incoming.status_code == 200
+    request = next(item for item in incoming.json() if item["username"] == "friend")
+    assert request["direction"] == "incoming"
+    assert request["avatar"]
+
+    forbidden = client.post("/api/gamification/friends/python_learner/accept", headers=friend_headers)
+    assert forbidden.status_code == 404
+
+    accepted = client.post("/api/gamification/friends/friend/accept", headers=headers)
+    assert accepted.status_code == 200
+    assert accepted.json()["status"] == "accepted"
+    assert accepted.json()["added"] is True
 
     leaderboard = client.get("/api/gamification/leaderboards?period=friends", headers=friend_headers)
     assert leaderboard.status_code == 200
     usernames = {entry["username"] for entry in leaderboard.json()["entries"]}
     assert usernames == {"python_learner", "friend"}
     assert leaderboard.json()["entries"][0]["username"] == "python_learner"
+    assert all(entry["avatar"] for entry in leaderboard.json()["entries"])
+
+    global_board = client.get("/api/gamification/leaderboards?period=global", headers=headers)
+    assert global_board.status_code == 200
+    assert all(entry["avatar"] for entry in global_board.json()["entries"])

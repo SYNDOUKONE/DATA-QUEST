@@ -201,6 +201,7 @@ export type LeaderboardEntry = {
   rank: number;
   user_id: number;
   username: string;
+  avatar: Avatar;
   total_xp: number;
 };
 
@@ -218,6 +219,9 @@ export type HeartRecoveryResult = {
 export type FriendRead = {
   id: number;
   username: string;
+  avatar: Avatar;
+  status: "pending" | "accepted";
+  direction: "incoming" | "outgoing" | "accepted";
   added: boolean;
 };
 

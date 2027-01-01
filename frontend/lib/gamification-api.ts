@@ -17,6 +17,9 @@ export const gamificationApi = {
     apiFetch<LeaderboardResponse>(`/gamification/leaderboards?period=${period}`, { token }),
   addFriend: (token: string, username: string) =>
     apiFetch<FriendRead>(`/gamification/friends/${encodeURIComponent(username)}`, { method: "POST", token }),
+  friends: (token: string) => apiFetch<FriendRead[]>("/gamification/friends", { token }),
+  acceptFriend: (token: string, username: string) =>
+    apiFetch<FriendRead>(`/gamification/friends/${encodeURIComponent(username)}/accept`, { method: "POST", token }),
   updateTimezone: (token: string, timezone: string) =>
     apiFetch<GamificationSummary>("/gamification/timezone", { method: "PATCH", body: { timezone }, token }),
   updatePrivacy: (token: string, isListed: boolean) =>

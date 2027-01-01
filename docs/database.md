@@ -52,6 +52,8 @@ La migration `0003_gamification.py` ajoute :
 | `challenge_attempts` | Validation unique d’un défi par utilisateur |
 | `friendships` | Relations pour le classement Amis |
 
+La migration `0013_friend_request_status.py` ajoute `friendships.status` (`pending` ou `accepted`). Les relations existantes sont marquées `accepted` ; une nouvelle demande reste `pending` jusqu’à son acceptation par le destinataire.
+
 ## QUESTY AI — Phase 4
 
 La migration `0004_ai.py` ajoute `ai_conversations`, `ai_messages` et `ai_usage` pour persister les conversations, messages et la consommation des providers.

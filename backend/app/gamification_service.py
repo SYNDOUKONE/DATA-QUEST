@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.avatars import default_avatar
 from app.gamification_schemas import (
     BadgeRead,
     ChallengeClaimResult,
@@ -307,7 +308,8 @@ def get_leaderboard(db: Session, user: User, period: str) -> LeaderboardResponse
         allowed_ids = {user.id}
         friendships = db.execute(
             select(Friendship.user_id, Friendship.friend_id).where(
-                or_(Friendship.user_id == user.id, Friendship.friend_id == user.id)
+                or_(Friendship.user_id == user.id, Friendship.friend_id == user.id),
+                Friendship.status == "accepted",
             )
         ).all()
         for friendship in friendships:
@@ -317,29 +319,103 @@ def get_leaderboard(db: Session, user: User, period: str) -> LeaderboardResponse
         row for row in rows if row[3] is not False and (allowed_ids is None or row[0] in allowed_ids)
     ]
     filtered_rows.sort(key=lambda row: (-row[2], row[1].lower()))
+    visible_rows = filtered_rows[:50]
+    avatars = {}
+    if visible_rows:
+        avatars = {
+            item.id: item.avatar or default_avatar()
+            for item in db.scalars(select(User).where(User.id.in_([row[0] for row in visible_rows]))).all()
+        }
     entries = [
-        LeaderboardEntry(rank=index, user_id=row[0], username=row[1], total_xp=row[2])
-        for index, row in enumerate(filtered_rows[:50], start=1)
+        LeaderboardEntry(
+            rank=index,
+            user_id=row[0],
+            username=row[1],
+            avatar=avatars.get(row[0], default_avatar()),
+            total_xp=row[2],
+        )
+        for index, row in enumerate(visible_rows, start=1)
     ]
     return LeaderboardResponse(period=period, entries=entries)
+
+
+def _friendship_between(db: Session, user_id: int, other_id: int) -> Friendship | None:
+    return db.scalar(
+        select(Friendship).where(
+            or_(
+                and_(Friendship.user_id == user_id, Friendship.friend_id == other_id),
+                and_(Friendship.user_id == other_id, Friendship.friend_id == user_id),
+            )
+        )
+    )
+
+
+def _friend_read(friend: User, friendship: Friendship, current_user: User) -> FriendRead:
+    if friendship.status == "accepted":
+        status = "accepted"
+        direction = "accepted"
+        added = True
+    elif friendship.user_id == current_user.id:
+        status = "pending"
+        direction = "outgoing"
+        added = False
+    else:
+        status = "pending"
+        direction = "incoming"
+        added = False
+    return FriendRead(
+        id=friend.id,
+        username=friend.username,
+        avatar=friend.avatar or default_avatar(),
+        status=status,
+        direction=direction,
+        added=added,
+    )
+
+
+def list_friends(db: Session, user: User) -> list[FriendRead]:
+    friendships = db.scalars(
+        select(Friendship)
+        .where(or_(Friendship.user_id == user.id, Friendship.friend_id == user.id))
+        .order_by(Friendship.created_at.desc())
+    ).all()
+    result = []
+    for friendship in friendships:
+        other_id = friendship.friend_id if friendship.user_id == user.id else friendship.user_id
+        friend = db.get(User, other_id)
+        if friend is not None:
+            result.append(_friend_read(friend, friendship, user))
+    return result
 
 
 def add_friend(db: Session, user: User, username: str) -> FriendRead | None:
     friend = db.scalar(select(User).where(User.username == username))
     if friend is None or friend.id == user.id:
         return None
-    existing = db.scalar(
+    friendship = _friendship_between(db, user.id, friend.id)
+    if friendship is None:
+        friendship = Friendship(user_id=user.id, friend_id=friend.id, status="pending")
+        db.add(friendship)
+        db.commit()
+    return _friend_read(friend, friendship, user)
+
+
+def accept_friend(db: Session, user: User, username: str) -> FriendRead | None:
+    requester = db.scalar(select(User).where(User.username == username))
+    if requester is None or requester.id == user.id:
+        return None
+    friendship = db.scalar(
         select(Friendship).where(
-            or_(
-                and_(Friendship.user_id == user.id, Friendship.friend_id == friend.id),
-                and_(Friendship.user_id == friend.id, Friendship.friend_id == user.id),
-            )
+            Friendship.user_id == requester.id,
+            Friendship.friend_id == user.id,
+            Friendship.status == "pending",
         )
     )
-    if existing is None:
-        db.add(Friendship(user_id=user.id, friend_id=friend.id))
-        db.commit()
-    return FriendRead(id=friend.id, username=friend.username, added=True)
+    if friendship is None:
+        return None
+    friendship.status = "accepted"
+    db.commit()
+    return _friend_read(requester, friendship, user)
 
 
 def update_timezone(db: Session, user: User, value: str) -> UserStats:

@@ -93,8 +93,10 @@ Tous ces endpoints exigent un jeton JWT.
 - `POST /gamification/hearts/recover` : récupère un heart pour 20 gems si possible.
 - `GET /gamification/challenges` : liste les défis actifs du jour UTC.
 - `POST /gamification/challenges/{slug}/claim` : valide un défi une seule fois et attribue XP/gems.
-- `GET /gamification/leaderboards?period=global|weekly|monthly|friends` : retourne les entrées classées par XP.
-- `POST /gamification/friends/{username}` : ajoute un ami au classement friends.
+- `GET /gamification/leaderboards?period=global|weekly|monthly|friends` : retourne les entrées classées par XP avec leur avatar. La période `friends` n’inclut que les amitiés `accepted`.
+- `POST /gamification/friends/{username}` : envoie une demande d’amitié `pending` ; elle ne crée pas encore une amitié.
+- `GET /gamification/friends` : liste les demandes reçues, envoyées et les amitiés acceptées avec les avatars.
+- `POST /gamification/friends/{username}/accept` : accepte une demande reçue ; seul le destinataire peut l’accepter.
 
 Les niveaux sont Beginner, Explorer, Apprentice, Practitioner, Advanced, Expert et Master. Les seuils sont respectivement 0, 100, 300, 600, 1 000, 1 500 et 2 200 XP.
 

@@ -11,7 +11,7 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Données : PostgreSQL et Redis.
 - Authentification : inscription, connexion, bcrypt et JWT.
 - Learning Engine : écoles, parcours, cours, modules, leçons, exercices, corrections et progression.
-- Gamification : niveaux, streaks avec fuseau horaire, hearts, gems, badges, défis quotidiens, amitiés et classements.
+- Gamification : niveaux, streaks avec fuseau horaire, hearts, gems, badges, défis quotidiens, demandes d’amis avec acceptation, avatars et classements.
 - IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, clé serveur automatique et quotas isolés par client.
 - Freemium : plans configurables, subscriptions, payments, quotas Premium, annulation et expiration.
 - Mobile/PWA : manifest installable, icônes, service worker, page offline, page `/install` et guide Android/iOS.
@@ -126,8 +126,10 @@ Les tests couvrent l’authentification, les avatars, la préférence de langue,
 | GET | `/api/gamification/summary` | Niveaux, streak, hearts, gems et badges |
 | GET | `/api/gamification/challenges` | Lister les défis du jour |
 | POST | `/api/gamification/challenges/{slug}/claim` | Valider un défi |
-| GET | `/api/gamification/leaderboards?period=global` | Classement global, weekly, monthly ou friends |
-| POST | `/api/gamification/friends/{username}` | Ajouter un ami |
+| GET | `/api/gamification/leaderboards?period=global` | Classement avec avatars, global, weekly, monthly ou amis acceptés |
+| POST | `/api/gamification/friends/{username}` | Envoyer une demande d’amitié |
+| GET | `/api/gamification/friends` | Lister les demandes et amitiés avec avatars |
+| POST | `/api/gamification/friends/{username}/accept` | Accepter une demande reçue |
 | PATCH | `/api/gamification/timezone` | Changer le fuseau des streaks |
 | PATCH | `/api/gamification/privacy` | Contrôler la visibilité au classement |
 | GET | `/api/ai/status` | Vérifier si la clé Mistral serveur ou de compte est disponible, sans l’exposer |
