@@ -10,6 +10,7 @@ const BUILD_TIME_GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.tr
 interface GoogleAccountsId {
   initialize: (config: {
     client_id: string;
+    ux_mode?: "popup" | "redirect";
     callback: (response: { credential?: string }) => void;
   }) => void;
   renderButton: (
@@ -82,6 +83,7 @@ export function GoogleAuthButton({
       if (!active || !id || !buttonRef.current) return;
       id.initialize({
         client_id: activeClientId,
+        ux_mode: "popup",
         callback: (response) => {
           if (!response.credential) {
             onErrorRef.current("Google n'a pas retourné d'identifiant valide.");
