@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 10080
     cors_origins: str = "http://localhost:3000"
     mistral_api_key: str | None = None
+    ai_key_encryption_key: str | None = None
     mistral_model: str = "mistral-small-latest"
     mistral_api_base_url: str = "https://api.mistral.ai/v1"
     ai_daily_request_quota: int = 20

@@ -24,6 +24,17 @@ class AdminUserUpdate(BaseModel):
     is_active: bool | None = None
 
 
+class AIKeyUpdate(BaseModel):
+    api_key: str = Field(min_length=8, max_length=512)
+
+
+class AIKeyStatus(BaseModel):
+    user_id: int
+    username: str
+    configured: bool
+    updated_at: datetime | None
+
+
 class SchoolCreate(BaseModel):
     slug: str = Field(pattern=r"^[a-z0-9-]+$")
     name: str = Field(min_length=1, max_length=120)

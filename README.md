@@ -130,8 +130,8 @@ Les tests couvrent l’authentification, les avatars, la préférence de langue,
 | POST | `/api/gamification/friends/{username}` | Ajouter un ami |
 | PATCH | `/api/gamification/timezone` | Changer le fuseau des streaks |
 | PATCH | `/api/gamification/privacy` | Contrôler la visibilité au classement |
-| GET | `/api/ai/status` | Vérifier si votre clé personnelle est présente dans la requête, sans l’exposer |
-| POST | `/api/ai/tutor` | Discuter avec QUESTY AI avec votre propre clé Mistral |
+| GET | `/api/ai/status` | Vérifier si la clé Mistral chiffrée de votre compte est disponible, sans l’exposer |
+| POST | `/api/ai/tutor` | Discuter avec QUESTY AI avec la clé du compte utilisée automatiquement |
 | POST | `/api/ai/hints/{id}` | Obtenir un indice sans réponse directe |
 | POST | `/api/ai/exercises` | Générer et enregistrer des exercices JSON validés (instructeur/admin) |
 | GET | `/api/ai/usage` | Consulter les quotas et la consommation IA |
@@ -145,6 +145,7 @@ Les tests couvrent l’authentification, les avatars, la préférence de langue,
 | GET | `/api/admin/overview` | Métriques métier administration |
 | GET | `/api/admin/metrics` | Métriques HTTP réservées aux administrateurs |
 | GET/PATCH | `/api/admin/users` | Gestion des utilisateurs et rôles |
+| GET/PUT/DELETE | `/api/admin/ai-keys`, `/api/admin/users/{id}/ai-key` | Gérer les clés Mistral chiffrées des comptes |
 | GET/POST/PATCH | `/api/admin/schools` | Gestion des écoles |
 | GET | `/api/admin/audit-logs` | Journal d’audit |
 | GET | `/api/announcements` | Annonces publiques publiées |
@@ -175,4 +176,4 @@ Pour créer ou réinitialiser un super-administrateur sans partager de credentia
 
 ## Sécurité
 
-Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. En production, un JWT secret long et des CORS explicites sont obligatoires. L’exécution de code étudiant est désactivée par défaut et exige un executor Docker isolé ; les paiements restent indisponibles tant que leur provider n’est pas configuré. Les appels Mistral utilisent la propre clé de chaque utilisateur dans `X-Mistral-API-Key`, jamais une clé serveur partagée. Voir [docs/production.md](docs/production.md).
+Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. En production, un JWT secret long et des CORS explicites sont obligatoires. L’exécution de code étudiant est désactivée par défaut et exige un executor Docker isolé ; les paiements restent indisponibles tant que leur provider n’est pas configuré. Chaque compte dispose de sa propre clé Mistral, saisie une fois par un administrateur et chiffrée avec `AI_KEY_ENCRYPTION_KEY` ; QUESTY l’utilise automatiquement côté serveur, sans clé serveur globale partagée. Voir [docs/ai.md](docs/ai.md) et [docs/production.md](docs/production.md).
