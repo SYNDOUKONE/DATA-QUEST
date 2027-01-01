@@ -43,6 +43,8 @@ def resolve_api_key(db: Session, user: User, request_key: str | None = None) -> 
         if mistral_key_configured(request_key):
             return request_key, "request"
         return None, "request"
+    if mistral_key_configured(settings.mistral_api_key):
+        return settings.mistral_api_key, "server"
     record = account_key_record(db, user)
     if record is None:
         return None, "none"
@@ -62,6 +64,8 @@ def account_key_status(
 ) -> tuple[bool, str, UserAIKey | None]:
     if request_key is not None:
         return mistral_key_configured(request_key), "request", None
+    if mistral_key_configured(settings.mistral_api_key):
+        return True, "server", None
     record = account_key_record(db, user)
     if record is None:
         return False, "none", None

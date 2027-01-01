@@ -242,18 +242,6 @@ def issue_certificate(db: Session, user: User, learning_path_id: int) -> Certifi
     if not modules or any(not module_is_completed(db, user, module) for module in modules):
         raise ValueError("Module completion required")
 
-    assessments = db.scalars(select(Assessment).where(Assessment.learning_path_id == learning_path.id)).all()
-    for assessment in assessments:
-        passed = db.scalar(
-            select(AssessmentAttempt.id).where(
-                AssessmentAttempt.user_id == user.id,
-                AssessmentAttempt.assessment_id == assessment.id,
-                AssessmentAttempt.passed.is_(True),
-            )
-        )
-        if passed is None:
-            raise ValueError("Assessment passing score required")
-
     projects = db.scalars(
         select(Project).join(School, Project.school_id == School.id).where(
             School.id == learning_path.school_id,

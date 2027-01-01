@@ -2,7 +2,7 @@
 
 **Learn Data. Build Intelligence. Level Up.**
 
-DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 8** : application Next.js/PWA, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI, freemium, administration RBAC, projets, évaluations, exécution isolée et certificats.
+DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data, la Data Science et l’Intelligence Artificielle. Ce repository contient les **Phases 1 à 8** : application Next.js/PWA, API FastAPI, authentification JWT, PostgreSQL, Redis, Docker Compose, catalogue complet de **8 écoles et 113 modules**, Learning Engine, gamification, QUESTY AI, freemium, administration RBAC, projets, exécution isolée et certificats.
 
 ## Stack
 
@@ -12,11 +12,11 @@ DATA QUEST est une académie interactive et gamifiée pour apprendre le Big Data
 - Authentification : inscription, connexion, bcrypt et JWT.
 - Learning Engine : écoles, parcours, cours, modules, leçons, exercices, corrections et progression.
 - Gamification : niveaux, streaks avec fuseau horaire, hearts, gems, badges, défis quotidiens, amitiés et classements.
-- IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, quotas et clés personnelles fournies à chaque requête sans stockage.
+- IA : QUESTY AI avec Mistral API derrière une abstraction de provider, contexte pédagogique, clé serveur automatique et quotas isolés par client.
 - Freemium : plans configurables, subscriptions, payments, quotas Premium, annulation et expiration.
 - Mobile/PWA : manifest installable, icônes, service worker, page offline, page `/install` et guide Android/iOS.
 - Administration : rôles student/instructor/administrator/super_admin, RBAC, analytics, announcements, reports et audit.
-- Pratique : exécution Python/SQL dans des conteneurs isolés, projets avec review, examens notés et certificats vérifiables en PDF.
+- Pratique : exécution Python/SQL dans des conteneurs isolés ou WebAssembly, projets avec review et certificats vérifiables en PDF.
 - Production : en-têtes de sécurité, validation de configuration, health/readiness, métriques admin, images non root, CI et audits de dépendances.
 - Profils : avatar original personnalisable par compte avec styles Drôle, Sérieux et Rigolo, six visages, neuf couleurs et huit accessoires sauvegardés sur le serveur, avec avatar surprise et réinitialisation.
 
@@ -130,8 +130,8 @@ Les tests couvrent l’authentification, les avatars, la préférence de langue,
 | POST | `/api/gamification/friends/{username}` | Ajouter un ami |
 | PATCH | `/api/gamification/timezone` | Changer le fuseau des streaks |
 | PATCH | `/api/gamification/privacy` | Contrôler la visibilité au classement |
-| GET | `/api/ai/status` | Vérifier si la clé Mistral chiffrée de votre compte est disponible, sans l’exposer |
-| POST | `/api/ai/tutor` | Discuter avec QUESTY AI avec la clé du compte utilisée automatiquement |
+| GET | `/api/ai/status` | Vérifier si la clé Mistral serveur ou de compte est disponible, sans l’exposer |
+| POST | `/api/ai/tutor` | Discuter avec QUESTY AI avec la clé serveur automatique et un quota par client |
 | POST | `/api/ai/hints/{id}` | Obtenir un indice sans réponse directe |
 | POST | `/api/ai/exercises` | Générer et enregistrer des exercices JSON validés (instructeur/admin) |
 | GET | `/api/ai/usage` | Consulter les quotas et la consommation IA |
@@ -145,7 +145,7 @@ Les tests couvrent l’authentification, les avatars, la préférence de langue,
 | GET | `/api/admin/overview` | Métriques métier administration |
 | GET | `/api/admin/metrics` | Métriques HTTP réservées aux administrateurs |
 | GET/PATCH | `/api/admin/users` | Gestion des utilisateurs et rôles |
-| GET/PUT/DELETE | `/api/admin/ai-keys`, `/api/admin/users/{id}/ai-key` | Gérer les clés Mistral chiffrées des comptes |
+| GET/PUT/DELETE | `/api/admin/ai-keys`, `/api/admin/users/{id}/ai-key` | Gérer les clés Mistral de compte optionnelles et chiffrées |
 | GET/POST/PATCH | `/api/admin/schools` | Gestion des écoles |
 | GET | `/api/admin/audit-logs` | Journal d’audit |
 | GET | `/api/announcements` | Annonces publiques publiées |
@@ -153,8 +153,6 @@ Les tests couvrent l’authentification, les avatars, la préférence de langue,
 | POST | `/api/practice/execute` | Exécuter Python/SQL dans un conteneur isolé |
 | GET | `/api/projects`, `/api/projects/{slug}` | Lister les projets ou en lire le détail |
 | POST | `/api/projects/{id}/submit` | Soumettre un projet pour review |
-| GET | `/api/assessments` | Lister les examens sans corrections |
-| POST | `/api/assessments/{id}/attempt` | Soumettre et noter un examen |
 | POST | `/api/certificates/issue` | Émettre un certificat après validation |
 | GET | `/api/certificates/verify/{uid}` | Vérifier publiquement un certificat |
 | GET | `/api/certificates/{uid}/pdf` | Télécharger le certificat PDF |
@@ -167,7 +165,7 @@ Les tests couvrent l’authentification, les avatars, la préférence de langue,
 - **Phase 4 — AI** : livrée avec QUESTY AI, Mistral API, contexte et quotas.
 - **Phase 5 — Premium** : livrée avec plans freemium, quotas Premium et workflows d’abonnement.
 - **Phase 6 — Admin** : livrée avec RBAC, gestion du contenu, utilisateurs, analytics, announcements, reports et audit.
-- **Phase 7 — Pratique** : livrée avec environnements isolés, projets, examens et certificats.
+- **Phase 7 — Pratique** : livrée avec environnements isolés, projets et certificats.
 - **Phase 8 — Production** : livrée avec sécurité, health/readiness, monitoring, CI, audits, images durcies et guide de déploiement.
 
 ## Accès administrateur
@@ -176,4 +174,4 @@ Pour créer ou réinitialiser un super-administrateur sans partager de credentia
 
 ## Sécurité
 
-Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur. En production, un JWT secret long et des CORS explicites sont obligatoires. L’exécution de code étudiant est désactivée par défaut et exige un executor Docker isolé ; les paiements restent indisponibles tant que leur provider n’est pas configuré. Chaque compte dispose de sa propre clé Mistral, saisie une fois par un administrateur et chiffrée avec `AI_KEY_ENCRYPTION_KEY` ; QUESTY l’utilise automatiquement côté serveur, sans clé serveur globale partagée. Voir [docs/ai.md](docs/ai.md) et [docs/production.md](docs/production.md).
+Ne jamais committer `.env`, de clés API ou de secrets. Les corrections sont exposées seulement après soumission. Les rewards XP, défis et badges sont idempotents côté serveur, y compris la récupération d’une récompense de leçon manquante. En production, un JWT secret long et des CORS explicites sont obligatoires. L’exécution de code étudiant est désactivée par défaut et exige un executor isolé ; les paiements restent indisponibles tant que leur provider n’est pas configuré. QUESTY utilise automatiquement `MISTRAL_API_KEY` côté serveur lorsque nécessaire, avec des quotas isolés par client ; les clés de compte optionnelles restent chiffrées. Voir [docs/ai.md](docs/ai.md) et [docs/production.md](docs/production.md).

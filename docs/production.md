@@ -5,7 +5,8 @@
 - Le backend ajoute `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` et un `X-Request-ID` à chaque réponse HTTP. HSTS est ajouté lorsque la requête arrive en HTTPS.
 - Le frontend ajoute une Content Security Policy, les mêmes protections de cadrage et HSTS dans `frontend/next.config.mjs`. `poweredByHeader` est désactivé et la compression Next.js est activée.
 - En production, `JWT_SECRET_KEY` doit faire au moins 32 caractères et ne pas être une valeur de test ou de remplacement. `CORS_ORIGINS` doit contenir des origines explicites, jamais `*`.
-- `AI_KEY_ENCRYPTION_KEY` doit être une clé Fernet aléatoire longue, stockée dans le gestionnaire de secrets. Les clés Mistral des comptes sont chiffrées au repos ; ne jamais les journaliser, les afficher ou les committer. Sans cette clé, la gestion des clés retourne `503`.
+- `MISTRAL_API_KEY` doit rester uniquement côté backend et dans le gestionnaire de secrets. QUESTY l’utilise automatiquement lorsque nécessaire ; les quotas sont calculés séparément pour chaque client. Ne jamais l’exposer au frontend, aux logs ou aux réponses API.
+- `AI_KEY_ENCRYPTION_KEY` doit être une clé Fernet aléatoire longue si des clés de compte optionnelles sont utilisées. Ces clés sont chiffrées au repos ; ne jamais les journaliser, les afficher ou les committer. Sans cette clé, la gestion des clés de compte retourne `503`.
 - Les images Docker utilisent un utilisateur non root. Le frontend installe ses dépendances avec `npm ci`; les conteneurs ont `no-new-privileges` et toutes les capabilities retirées dans Compose.
 - Ne jamais monter le socket Docker dans le backend principal. L’exécution de code étudiant doit rester sur un executor isolé dédié, sans secrets, avec réseau désactivé et limites de ressources.
 

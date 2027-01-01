@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
 from app.database import SessionLocal
-from app.models import Exercise, User, UserProgress
+from app.models import Exercise, ExerciseAttempt, User, UserProgress
 
 
 def auth_headers(client):
@@ -131,6 +131,35 @@ def test_lesson_completion_requires_all_exercises_and_is_idempotent(client):
     assert progress.json()["completed_lessons"] == 1
     assert progress.json()["total_lessons"] == 113
     assert progress.json()["completion_rate"] == round(100 / 113, 1)
+
+
+def test_completion_backfills_missing_lesson_xp(client):
+    headers = auth_headers(client)
+    _, lesson = first_lesson(client, headers)
+
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == "python@example.com"))
+        db.add(UserProgress(user_id=user.id, lesson_id=lesson["id"], score=100))
+        db.add_all(
+            ExerciseAttempt(
+                user_id=user.id,
+                exercise_id=exercise["id"],
+                answer="correct",
+                is_correct=True,
+            )
+            for exercise in lesson["exercises"]
+        )
+        db.commit()
+
+    response = client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["xp_awarded"] == lesson["xp_reward"]
+    assert response.json()["total_xp"] == lesson["xp_reward"]
+
+    repeated = client.post(f"/api/learning/lessons/{lesson['id']}/complete", headers=headers)
+    assert repeated.status_code == 200
+    assert repeated.json()["xp_awarded"] == 0
+    assert repeated.json()["total_xp"] == lesson["xp_reward"]
 
 
 def test_next_lesson_stays_locked_until_previous_is_completed(client):

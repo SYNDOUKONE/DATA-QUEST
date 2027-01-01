@@ -14,7 +14,7 @@ const API_URL = shouldUseApiProxy(configuredApiUrl) ? "/api" : (configuredApiUrl
 const ERROR_DETAILS: Record<string, string> = {
   "Code execution service is unavailable": "L’exécution de code est indisponible. Configurez un executor Docker isolé et activez CODE_EXECUTION_ENABLED=true.",
   "Code execution service is not configured": "L’exécution de code n’est pas configurée. Activez un executor Docker isolé côté serveur.",
-  "AI provider is not configured or unavailable": "QUESTY AI est indisponible. Contactez votre administrateur pour configurer la clé Mistral chiffrée de votre compte.",
+  "AI provider is not configured or unavailable": "QUESTY AI est indisponible. Vérifiez la clé Mistral configurée côté serveur.",
   "AI provider returned an invalid response": "QUESTY AI a retourné une réponse invalide. Réessayez plus tard.",
   "AI usage quota exceeded": "Le quota d’utilisation IA est atteint. Réessayez plus tard.",
   "Complete the previous lesson before accessing this lesson": "Terminez la leçon précédente pour débloquer cette leçon.",

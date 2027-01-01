@@ -72,7 +72,7 @@ export function AdminAIKeyManager({ users, token }: { users: AdminUser[]; token:
         <KeyRound className="h-5 w-5 text-brand-600" />
         <h2 className="font-black">Clés Mistral des comptes</h2>
       </div>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Enregistrez une clé une fois : elle est chiffrée et utilisée automatiquement par le compte. Aucune clé complète n’est affichée.</p>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Les clés de compte sont optionnelles et chiffrées. Si `MISTRAL_API_KEY` n’est pas configurée, une clé de compte valide peut être utilisée ; les quotas restent distincts pour chaque client.</p>
       {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-300">{error}</p>}
       {loading ? <p className="mt-4 text-sm text-slate-500">Chargement des statuts…</p> : (
         <div className="mt-4 flex flex-col gap-3">

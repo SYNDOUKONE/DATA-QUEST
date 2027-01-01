@@ -7,7 +7,7 @@ from fastapi import Request
 from sqlalchemy import select
 
 from app.ai.deps import get_ai_provider
-from app.ai.keys import decrypt_api_key
+from app.ai.keys import decrypt_api_key, encrypt_api_key
 from app.ai.mistral import MistralProvider
 from app.ai.provider import AIResponse, AIProviderUnavailable
 from app.config import settings
@@ -62,6 +62,7 @@ def fake_provider():
 def encryption_key(monkeypatch):
     key = Fernet.generate_key().decode("ascii")
     monkeypatch.setattr(settings, "ai_key_encryption_key", key)
+    monkeypatch.setattr(settings, "mistral_api_key", None)
     return key
 
 
@@ -150,17 +151,27 @@ def test_generation_rbac_does_not_require_provider_key(client):
     assert response.status_code == 403
 
 
-def test_ai_uses_request_key_without_server_fallback(client, monkeypatch):
+def test_ai_uses_server_key_automatically_without_exposing_it(client, monkeypatch, encryption_key):
     monkeypatch.setattr(settings, "mistral_api_key", "test-server-key")
     headers = auth_headers(client)
-    response = client.post("/api/ai/tutor", headers=headers, json={"question": "Bonjour"})
-    assert response.status_code == 503
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == "python@example.com"))
+        db.add(UserAIKey(user_id=user.id, encrypted_key=encrypt_api_key("test-account-key")))
+        db.commit()
 
     status = client.get("/api/ai/status", headers=headers)
     assert status.status_code == 200
-    assert status.json()["configured"] is False
-    assert status.json()["key_source"] == "none"
+    assert status.json()["configured"] is True
+    assert status.json()["key_source"] == "server"
     assert "api_key" not in status.json()
+    assert "test-server-key" not in status.text
+
+    request = Request({"type": "http", "method": "POST", "path": "/api/ai/tutor", "headers": []})
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == "python@example.com"))
+        provider = get_ai_provider(request, db=db, current_user=user)
+    assert isinstance(provider, MistralProvider)
+    assert provider.api_key == "test-server-key"
 
     with_key = client.get(
         "/api/ai/status",
@@ -168,6 +179,7 @@ def test_ai_uses_request_key_without_server_fallback(client, monkeypatch):
     )
     assert with_key.status_code == 200
     assert with_key.json()["configured"] is True
+    assert with_key.json()["key_source"] == "request"
     assert "test-user-key" not in with_key.text
     assert "test-server-key" not in with_key.text
 
@@ -191,6 +203,20 @@ def test_ai_quota_is_enforced(client, fake_provider):
 
     response = client.post("/api/ai/tutor", headers=headers, json={"question": "Bonjour"})
     assert response.status_code == 429
+
+
+def test_ai_quota_is_isolated_per_client(client, fake_provider):
+    headers = auth_headers(client)
+    other_headers = register_student(client)
+
+    first = client.post("/api/ai/tutor", headers=headers, json={"question": "Bonjour"})
+    assert first.status_code == 200
+    assert first.json()["quota"]["daily_requests_used"] == 1
+
+    other_usage = client.get("/api/ai/usage", headers=other_headers)
+    assert other_usage.status_code == 200
+    assert other_usage.json()["daily_requests_used"] == 0
+    assert other_usage.json()["daily_tokens_used"] == 0
 
 
 def test_ai_status_does_not_expose_credentials(client, monkeypatch):
@@ -320,7 +346,8 @@ def test_admin_ai_key_rbac_replace_delete_and_encryption_configuration(client, e
     assert unavailable.status_code == 503
 
 
-def test_unavailable_account_encryption_returns_clean_ai_status_and_503(client, encryption_key):
+def test_unavailable_account_encryption_returns_clean_ai_status_and_503(client, encryption_key, monkeypatch):
+    monkeypatch.setattr(settings, "mistral_api_key", None)
     admin_headers = auth_headers(client)
     set_role("python@example.com", "administrator")
     student_headers = register_student(client)
