@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { executeInBrowser } from "@/lib/browser-executor";
 import { practiceApi } from "@/lib/practice-api";
 import type { AssessmentAttemptResult, AssessmentRead, CodeExecutionStatus, ExecutionResult } from "@/types";
 
@@ -77,7 +78,16 @@ export default function PracticePage() {
     setExecuting(true);
     setError(null);
     try {
-      setExecution(await practiceApi.execute(token, language, code));
+      const useServerDocker = executionStatus?.enabled && executionStatus.docker_required;
+      if (useServerDocker) {
+        try {
+          setExecution(await practiceApi.execute(token, language, code));
+          return;
+        } catch {
+          // Repli automatique sur le moteur WebAssembly dans le navigateur
+        }
+      }
+      setExecution(await executeInBrowser(language, code));
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Exécution indisponible.");
     } finally {
@@ -108,19 +118,14 @@ export default function PracticePage() {
       </section>
 
       {error && <div className="mt-6"><PageError message={error} /></div>}
-      {executionStatus && !executionStatus.enabled && (
-        <div className="mt-6 rounded-3xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200" role="status">
-          {executionStatus.message}
-        </div>
-      )}
 
       <Card className="mt-6">
-        <CardHeader><CardTitle className="flex items-center gap-2"><Code2 className="h-5 w-5 text-brand-600" />Environnement de code isolé</CardTitle><CardDescription>Python et SQL sont exécutés dans un conteneur sans réseau avec CPU, mémoire et timeout limités.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Code2 className="h-5 w-5 text-brand-600" />Environnement de code isolé</CardTitle><CardDescription>Python et SQL s’exécutent dans un environnement isolé ({executionStatus?.enabled && executionStatus.docker_required ? "conteneur Docker" : "WebAssembly dans le navigateur via Pyodide · premier lancement ~3 s"}).</CardDescription></CardHeader>
         <CardContent>
           <form onSubmit={runCode} className="flex flex-col gap-4">
             <div className="flex gap-2"><Button type="button" variant={language === "python" ? "primary" : "outline"} size="sm" onClick={() => setLanguage("python")}>Python</Button><Button type="button" variant={language === "sql" ? "primary" : "outline"} size="sm" onClick={() => setLanguage("sql")}>SQL</Button></div>
             <textarea value={code} onChange={(event) => setCode(event.target.value)} rows={10} className="w-full rounded-2xl border border-slate-300 bg-slate-950 p-4 font-mono text-base text-slate-100 outline-none focus:border-brand-500 dark:border-slate-700 sm:text-sm" aria-label="Code à exécuter" required />
-            <Button type="submit" disabled={executing || !code.trim() || executionStatus?.enabled === false} className="w-fit">{executing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}Exécuter</Button>
+            <Button type="submit" disabled={executing || !code.trim()} className="w-fit">{executing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}{executing ? "Exécution…" : "Exécuter"}</Button>
           </form>
           {execution && <div className="mt-5 grid gap-3 md:grid-cols-2"><div className="rounded-2xl bg-slate-950 p-4 text-sm text-slate-100"><p className="mb-2 font-bold text-green-400">stdout</p><pre className="whitespace-pre-wrap">{execution.stdout || "—"}</pre></div><div className="rounded-2xl bg-red-950 p-4 text-sm text-red-100"><p className="mb-2 font-bold">stderr · exit {execution.exit_code} · {execution.duration_ms} ms</p><pre className="whitespace-pre-wrap">{execution.stderr || "—"}</pre></div></div>}
         </CardContent>

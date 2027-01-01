@@ -57,15 +57,9 @@ services:
       # Compte promu super_admin après inscription (redémarrer le backend une fois inscrit)
       - key: BOOTSTRAP_SUPER_ADMIN_EMAIL
         sync: false
-      # Exécution de code via sandbox HTTP externe compatible Piston (sans docker.sock sur Render)
+      # Sur Render, Python/SQL s'exécutent dans le navigateur via WebAssembly (Pyodide)
       - key: CODE_EXECUTION_ENABLED
-        value: "true"
-      - key: CODE_EXECUTION_PROVIDER
-        value: piston
-      - key: CODE_EXECUTION_API_URL
-        value: https://emkc.org/api/v2/piston
-      - key: CODE_EXECUTION_API_KEY
-        sync: false
+        value: "false"
       # Optionnel : Mistral AI & paiements
       - key: MISTRAL_API_KEY
         sync: false
