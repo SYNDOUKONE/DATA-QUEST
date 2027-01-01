@@ -122,6 +122,11 @@ def read_current_user(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
+@router.get("/auth/config")
+def read_auth_config() -> dict[str, str | None]:
+    return {"google_client_id": settings.google_client_id or None}
+
+
 @router.post("/auth/google", response_model=TokenResponse)
 def google_login(payload: GoogleAuthRequest, db: Session = Depends(get_db)) -> TokenResponse:
     token_data = _verify_google_id_token(payload.credential)

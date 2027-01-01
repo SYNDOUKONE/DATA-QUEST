@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { apiFetch } from "@/lib/api";
 
 const GOOGLE_GSI_URL = "https://accounts.google.com/gsi/client";
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+const BUILD_TIME_GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || null;
 
 interface GoogleAccountsId {
   initialize: (config: {
@@ -42,6 +44,7 @@ export function GoogleAuthButton({
   onError: (message: string) => void;
   disabled?: boolean;
 }) {
+  const [clientId, setClientId] = useState<string | null>(BUILD_TIME_GOOGLE_CLIENT_ID);
   const buttonRef = useRef<HTMLDivElement | null>(null);
   const onCredentialRef = useRef(onCredential);
   const onErrorRef = useRef(onError);
@@ -52,16 +55,33 @@ export function GoogleAuthButton({
   }, [onCredential, onError]);
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || !buttonRef.current) return;
+    if (clientId) return;
+    let active = true;
+    void apiFetch<{ google_client_id: string | null }>("/auth/config")
+      .then((config) => {
+        if (active && config.google_client_id) {
+          setClientId(config.google_client_id);
+        }
+      })
+      .catch(() => {
+        // Ignore silently if auth config cannot be loaded
+      });
+    return () => {
+      active = false;
+    };
+  }, [clientId]);
 
-    const clientId = GOOGLE_CLIENT_ID;
+  useEffect(() => {
+    if (!clientId || !buttonRef.current) return;
+
+    const activeClientId = clientId;
     let active = true;
 
     function initButton() {
       const id = window.google?.accounts?.id;
       if (!active || !id || !buttonRef.current) return;
       id.initialize({
-        client_id: clientId,
+        client_id: activeClientId,
         callback: (response) => {
           if (!response.credential) {
             onErrorRef.current("Google n'a pas retourné d'identifiant valide.");
@@ -108,9 +128,9 @@ export function GoogleAuthButton({
     return () => {
       active = false;
     };
-  }, []);
+  }, [clientId]);
 
-  if (!GOOGLE_CLIENT_ID) return null;
+  if (!clientId) return null;
 
   return (
     <div className={disabled ? "pointer-events-none opacity-60" : undefined}>
